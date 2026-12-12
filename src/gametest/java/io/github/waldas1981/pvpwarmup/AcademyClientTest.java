@@ -82,45 +82,7 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         command("kill @e[tag=pwa_rival]");
         context.waitTicks(4);
         if (state().duel().wins() != 1 || state().duel().badges().get(3) != 2) {
-            var afterKill = world.getServer().computeOnServer(server -> {
-                var scoreboard = server.getScoreboard();
-                var builder = new StringBuilder();
-                ServerPlayer human = null;
-                int botCount = 0;
-                float botHealth = -1;
-                boolean botDead = false;
-                for (var player : server.getPlayerList().getPlayers()) {
-                    if (player.entityTags().contains("pwa_bot")) {
-                        botCount++;
-                        botHealth = player.getHealth();
-                        botDead = player.isDeadOrDying();
-                    } else {
-                        human = player;
-                    }
-                }
-                builder.append("bots=").append(botCount).append(" botHealth=").append(botHealth)
-                    .append(" botDead=").append(botDead)
-                    .append(" difficulty=").append(server.overworld().getDifficulty())
-                    .append(" pvp=").append(server.overworld().isPvpAllowed());
-                for (var player : server.getPlayerList().getPlayers()) {
-                    if (player.entityTags().contains("pwa_bot")) {
-                        builder.append(String.format(java.util.Locale.ROOT, " botPos=%.1f,%.1f,%.1f",
-                            player.getX(), player.getY(), player.getZ()));
-                    } else if (human == null || player == human) {
-                        builder.append(String.format(java.util.Locale.ROOT, " humanPos=%.1f,%.1f,%.1f",
-                            player.getX(), player.getY(), player.getZ()));
-                    }
-                }
-                for (String name : new String[]{"pwa_dbg1", "pwa_dbg2", "pwa_dbg3", "pwa_dbg4"}) {
-                    builder.append(" #bot.").append(name).append('=')
-                        .append(scoreHolder(scoreboard, net.minecraft.world.scores.ScoreHolder.forNameOnly("#bot"), name));
-                }
-                for (String name : new String[]{"pwa_spawn", "pwa_result", "pwa_wins", "pwa_pause", "pwa_dbg1"}) {
-                    builder.append(' ').append(name).append('=').append(score(scoreboard, human, name));
-                }
-                return builder.toString();
-            });
-            throw new AssertionError("Win and crystal badge did not persist: " + afterKill + " state=" + state());
+            throw new AssertionError("Win and crystal badge did not persist: " + rivalDiagnostic() + " state=" + state());
         }
         leave();
         command("execute as @a[tag=!pwa_bot] run trigger pwa_map set 3");
@@ -134,10 +96,7 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         skipPause();
         for (int i = 0; i < 20 && state().duel().taken() == 0; ++i) context.waitTicks(10);
         if (state().duel().taken() <= 0) {
-            command("data get entity @e[tag=pwa_rival,limit=1] Pos");
-            command("data get entity @a[tag=!pwa_bot,limit=1] Pos");
-            command("data get entity @a[tag=!pwa_bot,limit=1] Health");
-            throw new AssertionError("Rook did not reach and hurt the player: " + state());
+            throw new AssertionError("Rook did not reach and hurt the player: " + rivalDiagnostic() + " state=" + state());
         }
         context.takeScreenshot("rook");
         command("kill @a[tag=!pwa_bot]");
@@ -313,6 +272,47 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         var state = context.computeOnClient(AcademyLink::current);
         if (state == null) throw new AssertionError("No Academy link after loading the exported world");
         return state;
+    }
+
+    private String rivalDiagnostic() {
+        return world.getServer().computeOnServer(server -> {
+            var scoreboard = server.getScoreboard();
+            var builder = new StringBuilder();
+            ServerPlayer human = null;
+            int botCount = 0;
+            float botHealth = -1;
+            boolean botDead = false;
+            for (var player : server.getPlayerList().getPlayers()) {
+                if (player.entityTags().contains("pwa_bot")) {
+                    botCount++;
+                    botHealth = player.getHealth();
+                    botDead = player.isDeadOrDying();
+                } else {
+                    human = player;
+                }
+            }
+            builder.append("bots=").append(botCount).append(" botHealth=").append(botHealth)
+                .append(" botDead=").append(botDead)
+                .append(" difficulty=").append(server.overworld().getDifficulty())
+                .append(" pvp=").append(server.overworld().isPvpAllowed());
+            for (var player : server.getPlayerList().getPlayers()) {
+                if (player.entityTags().contains("pwa_bot")) {
+                    builder.append(String.format(java.util.Locale.ROOT, " botPos=%.1f,%.1f,%.1f",
+                        player.getX(), player.getY(), player.getZ()));
+                } else {
+                    builder.append(String.format(java.util.Locale.ROOT, " humanPos=%.1f,%.1f,%.1f",
+                        player.getX(), player.getY(), player.getZ()));
+                }
+            }
+            for (String name : new String[]{"pwa_dbg1", "pwa_dbg2", "pwa_dbg3", "pwa_dbg4"}) {
+                builder.append(" #bot.").append(name).append('=')
+                    .append(scoreHolder(scoreboard, net.minecraft.world.scores.ScoreHolder.forNameOnly("#bot"), name));
+            }
+            for (String name : new String[]{"pwa_spawn", "pwa_result", "pwa_wins", "pwa_pause", "pwa_dbg1"}) {
+                builder.append(' ').append(name).append('=').append(score(scoreboard, human, name));
+            }
+            return builder.toString();
+        });
     }
 
     private void requireRook() {
