@@ -108,6 +108,10 @@ public final class BotManager {
                 bot.connection.tick();
                 controller.tick();
                 if (human != null) writeScore(server, human, "pwa_npc", (int) Math.ceil(bot.getHealth()));
+                writeScore(server, "#bot", "pwa_dbg1", controller.swings());
+                writeScore(server, "#bot", "pwa_dbg2", controller.hits());
+                writeScore(server, "#bot", "pwa_dbg3", (int) Math.round(controller.lastDist() * 10));
+                writeScore(server, "#bot", "pwa_dbg4", controller.age());
             } catch (Throwable failure) {
                 LOGGER.error("pvp-mastery bot tick failed", failure);
                 if (human != null) writeScore(server, human, "pwa_npc", -2000);

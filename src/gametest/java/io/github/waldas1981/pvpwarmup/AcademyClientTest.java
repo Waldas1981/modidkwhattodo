@@ -100,15 +100,20 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
                 }
                 builder.append("bots=").append(botCount).append(" botHealth=").append(botHealth)
                     .append(" botDead=").append(botDead)
-                    .append(" difficulty=").append(server.overworld().getDifficulty());
+                    .append(" difficulty=").append(server.overworld().getDifficulty())
+                    .append(" pvp=").append(server.overworld().isPvpAllowed());
                 for (var player : server.getPlayerList().getPlayers()) {
                     if (player.entityTags().contains("pwa_bot")) {
-                        builder.append(" botCreative=").append(player.isCreative())
-                            .append(" botSpectator=").append(player.isSpectator())
-                            .append(" botGodmode=").append(player.getAbilities().invulnerable)
-                            .append(" botInvulnerable=").append(player.isInvulnerable())
-                            .append(" botGameMode=").append(player.gameMode.getGameModeForPlayer());
+                        builder.append(String.format(java.util.Locale.ROOT, " botPos=%.1f,%.1f,%.1f",
+                            player.getX(), player.getY(), player.getZ()));
+                    } else if (human == null || player == human) {
+                        builder.append(String.format(java.util.Locale.ROOT, " humanPos=%.1f,%.1f,%.1f",
+                            player.getX(), player.getY(), player.getZ()));
                     }
+                }
+                for (String name : new String[]{"pwa_dbg1", "pwa_dbg2", "pwa_dbg3", "pwa_dbg4"}) {
+                    builder.append(" #bot.").append(name).append('=')
+                        .append(scoreHolder(scoreboard, net.minecraft.world.scores.ScoreHolder.forNameOnly("#bot"), name));
                 }
                 for (String name : new String[]{"pwa_spawn", "pwa_result", "pwa_wins", "pwa_pause", "pwa_dbg1"}) {
                     builder.append(' ').append(name).append('=').append(score(scoreboard, human, name));
@@ -339,6 +344,14 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
             return builder.toString();
         });
         throw new AssertionError("Rook must have health: " + diagnostic + " state=" + state());
+    }
+
+    private static String scoreHolder(net.minecraft.world.scores.Scoreboard scoreboard,
+            net.minecraft.world.scores.ScoreHolder holder, String objective) {
+        var target = scoreboard.getObjective(objective);
+        if (target == null) return "no-objective";
+        var info = scoreboard.getPlayerScoreInfo(holder, target);
+        return info == null ? "absent" : String.valueOf(info.value());
     }
 
     private static String score(net.minecraft.world.scores.Scoreboard scoreboard, ServerPlayer owner, String objective) {

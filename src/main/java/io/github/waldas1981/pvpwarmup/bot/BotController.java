@@ -37,6 +37,9 @@ final class BotController {
     private int engageAt = -1;
     private float previousHealth = 20;
     private int age;
+    private int swings;
+    private int hits;
+    private double lastDist = -1;
 
     BotController(ServerPlayer bot, ServerPlayer target, BotSettings settings, int kit) {
         this.bot = bot;
@@ -50,6 +53,12 @@ final class BotController {
     ServerPlayer bot() {
         return bot;
     }
+
+    /** Diagnostics surfaced on the #bot scoreboard for the play-test. */
+    int swings() { return swings; }
+    int hits() { return hits; }
+    int age() { return age; }
+    double lastDist() { return lastDist; }
 
     void tick() {
         age++;
@@ -68,6 +77,7 @@ final class BotController {
 
         aim();
         double dist = bot.position().distanceTo(target.position());
+        lastDist = dist;
         if (engageAt < 0 && dist <= settings.reach()) {
             engageAt = age + settings.reactionTicks();
         }
@@ -212,8 +222,12 @@ final class BotController {
         float strength = bot.getAttackStrengthScale(0.5F);
         if (strength < settings.attackThreshold() || dist > settings.reach()) return;
         boolean whiff = random.nextDouble() < settings.missChance();
+        swings++;
         bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
-        if (!whiff) bot.attack(target);
+        if (!whiff) {
+            bot.attack(target);
+            hits++;
+        }
     }
 
     private void heal() {
