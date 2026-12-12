@@ -58,7 +58,12 @@ tasks.named('runClientGameTest') {
     doFirst {
         def options = file('build/run/clientGameTest/options.txt')
         options.parentFile.mkdirs()
-        options.text = 'version:5023\npreferredGraphicsBackend:"opengl"\n'
+        options.text = 'version:5023\npreferredGraphicsBackend:"vulkan"\n'
+    }
+    doLast {
+        if (!file('build/run/clientGameTest/export/PvP Warmup Academy/level.dat').isFile()) {
+            throw new GradleException('The client exited without running the Academy export')
+        }
     }
     systemProperty 'pvpwarmup.pack', layout.projectDirectory.dir('academy').asFile.absolutePath
     systemProperty 'pvpwarmup.icon', layout.projectDirectory.file('src/main/resources/assets/pvpwarmup/icon.png').asFile.absolutePath

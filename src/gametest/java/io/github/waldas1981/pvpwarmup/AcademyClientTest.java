@@ -1,0 +1,158 @@
+package io.github.waldas1981.pvpwarmup;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.KeyMapping;
+
+/** All artificial input and command fixtures are confined to a disposable copy in the test mod. */
+record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext world) {
+    void run() {
+        context.waitTicks(10);
+        check(state().lane() == 0, "Expected an Academy lobby");
+        check(state().best().stream().allMatch(t -> t == 0), "Export already has records");
+        context.runOnClient(client -> {
+            var options = client.options;
+            String before = AcademyHud.label(options, Lesson.Key.USE);
+            options.keyUse.setKey(options.keyJump.getDefaultKey());
+            String after = AcademyHud.label(options, Lesson.Key.USE);
+            options.keyUse.setKey(options.keyUse.getDefaultKey());
+            KeyMapping.resetMapping();
+            if (before.equals(after) || !after.equals(AcademyHud.label(options, Lesson.Key.JUMP))) {
+                throw new AssertionError("Coach missed a remapped Use key: " + before + " -> " + after);
+            }
+        });
+        world.getConnection().waitForChunksRender();
+        context.takeScreenshot("academy");
+        jab();
+        charge();
+        mace();
+        circuit();
+    }
+
+    private void jab() {
+        enter(2);
+        context.takeScreenshot("spear-demo");
+        context.waitTicks(85);
+        context.takeScreenshot("spear");
+        context.getInput().pressKey(o -> o.keyAttack);
+        context.waitTicks(3);
+        check(state().hits() == 1, "A live spear jab did not count");
+        command("execute as @a run trigger pwa_again");
+        context.waitTicks(3);
+        check(state().lane() == 2 && state().pause() > 0 && state().hits() == 0, "Restart failed");
+        leave();
+    }
+
+    private void charge() {
+        enter(3);
+        skipPause();
+        damage("spear", 3);
+        check(state().hits() == 0 && state().tip() == 3, "A jab must not score as a charge");
+        var input = context.getInput();
+        input.holdKey(o -> o.keyUse);
+        try {
+            context.waitTicks(18);
+            check(state().hold() >= 12, "Spear wind-up not tracked");
+            input.holdKey(o -> o.keyUp);
+            input.holdKey(o -> o.keySprint);
+            context.waitTicks(34);
+        } finally {
+            input.releaseKey(o -> o.keySprint);
+            input.releaseKey(o -> o.keyUp);
+            input.releaseKey(o -> o.keyUse);
+        }
+        check(state().hits() == 1, "Live sprint charge did not count");
+        leave();
+    }
+
+    private void mace() {
+        enter(4);
+        skipPause();
+        damage("player_attack", 6);
+        check(state().hits() == 0 && state().tip() == 4, "A normal hit must not count as a smash");
+        context.waitTicks(12);
+        damage("mace_smash", 10);
+        check(state().hits() == 1, "Missing drop credit");
+        leave();
+        enter(5);
+        skipPause();
+        context.getInput().pressKey(o -> o.keyHotbarSlots[1]);
+        context.waitTicks(3);
+        damage("mace_smash", 5);
+        check(state().hits() == 0, "A smash without a launch must not count");
+        context.getInput().pressKey(o -> o.keyHotbarSlots[0]);
+        context.waitTicks(3);
+        context.getInput().pressKey(o -> o.keyUse);
+        context.waitTicks(4);
+        check(state().wind() >= 1, "Wind charge use not recorded");
+        context.getInput().pressKey(o -> o.keyHotbarSlots[1]);
+        context.waitTicks(4);
+        damage("mace_smash", 10);
+        check(state().hits() == 1, "Wind-then-smash did not count");
+        context.getInput().pressKey(o -> o.keyHotbarSlots[0]);
+        leave();
+    }
+
+    private void circuit() {
+        enter(6);
+        skipPause();
+        damage("player_attack", 2);
+        check(state().hits() == 0 && state().tip() == 1, "Weak sword hit passed");
+        context.waitTicks(12);
+        damage("player_attack", 6);
+        check(state().hits() == 1, "Clean sword hit rejected");
+        // Step past the remaining reps to isolate the state machine from input timing.
+        for (int lane = 1; lane <= 5; lane++) {
+            check(state().circuit() && state().lane() == lane, "Expected circuit lane " + lane);
+            if (state().pause() > 0) skipPause();
+            int previous = state().total();
+            command("scoreboard players set @a pwa_hits 2");
+            command("execute as @a at @s run function pvpwarmup:round/point");
+            context.waitTicks(2);
+            check(state().hits() == 3 && state().best().get(lane - 1) > 0, "Missing new personal best");
+            check(state().total() > previous, "Circuit total did not increase");
+            if (lane == 5) {
+                check(state().record() == state().total(), "First circuit record did not match total");
+                context.takeScreenshot("results");
+            }
+            skipPause();
+        }
+        check(state().lane() == 0 && state().record() > 0, "Record lost on return to hub");
+    }
+
+    private void enter(int pad) {
+        command("tp @a " + (6 * pad - 20.5) + " 65 5.5");
+        context.waitTicks(5);
+        check(state().lane() == (pad == 6 ? 1 : pad) && state().pause() > 0, "Bad pad " + pad);
+    }
+
+    private void leave() {
+        command("execute as @a run trigger pwa_exit");
+        context.waitTicks(3);
+        check(state().lane() == 0, "Return failed");
+    }
+
+    private void skipPause() {
+        command("scoreboard players set @a pwa_pause 1");
+        context.waitTicks(4);
+    }
+
+    private void damage(String type, int amount) {
+        command("damage @e[tag=pwa_dummy,limit=1] " + amount + " minecraft:" + type + " by @p");
+        context.waitTicks(2);
+    }
+
+    private void command(String command) {
+        world.getServer().runCommand(command);
+    }
+
+    private AcademyLink state() {
+        var state = context.computeOnClient(AcademyLink::current);
+        if (state == null) throw new AssertionError("No Academy link after loading the exported world");
+        return state;
+    }
+
+    private void check(boolean ok, String message) {
+        if (!ok) throw new AssertionError(message + ": " + state());
+    }
+}
