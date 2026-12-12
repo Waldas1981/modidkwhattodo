@@ -98,14 +98,8 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
                         human = player;
                     }
                 }
-                int rivalEntities = 0;
-                for (var level : server.getAllLevels()) {
-                    for (var entity : level.getEntities().getAll()) {
-                        if (entity.entityTags().contains("pwa_rival")) rivalEntities++;
-                    }
-                }
                 builder.append("bots=").append(botCount).append(" botHealth=").append(botHealth)
-                    .append(" botDead=").append(botDead).append(" rivalEntities=").append(rivalEntities);
+                    .append(" botDead=").append(botDead);
                 for (String name : new String[]{"pwa_spawn", "pwa_result", "pwa_wins", "pwa_pause", "pwa_dbg1"}) {
                     builder.append(' ').append(name).append('=').append(score(scoreboard, human, name));
                 }
