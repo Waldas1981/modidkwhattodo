@@ -26,6 +26,7 @@ import net.minecraft.world.scores.Scoreboard;
  * and retires when the duel ends or the fighter dies.
  */
 public final class BotManager {
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger("pvpwarmup.bots");
     /** Shared tag so functions can tell the bot apart from the human. */
     public static final String BOT_TAG = "pwa_bot";
     private static final String RIVAL_TAG = "pwa_rival";
@@ -85,7 +86,7 @@ public final class BotManager {
                 try {
                     spawn(server, human);
                 } catch (Throwable failure) {
-                    server.getLogger().error("pvp-mastery bot spawn failed", failure);
+                    LOGGER.error("pvp-mastery bot spawn failed", failure);
                     writeScore(server, human, "pwa_npc", -1000);
                     retireHalfAddedRivals(server);
                 }
@@ -108,7 +109,7 @@ public final class BotManager {
                 controller.tick();
                 if (human != null) writeScore(server, human, "pwa_npc", (int) Math.ceil(bot.getHealth()));
             } catch (Throwable failure) {
-                server.getLogger().error("pvp-mastery bot tick failed", failure);
+                LOGGER.error("pvp-mastery bot tick failed", failure);
                 if (human != null) writeScore(server, human, "pwa_npc", -2000);
                 remove(server);
             }
