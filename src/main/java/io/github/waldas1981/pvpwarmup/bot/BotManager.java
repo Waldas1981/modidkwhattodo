@@ -51,6 +51,9 @@ public final class BotManager {
 
     private static void markInstalled(MinecraftServer server) {
         writeScore(server, "#mod", "pwa_lane", 1);
+        // The rival is a real player: with the pvp gamerule off, every swing is
+        // rejected by ServerPlayer.canHarmPlayer before damage rolls.
+        server.overworld().getGameRules().set(net.minecraft.world.level.gamerules.GameRules.PVP, true, server);
     }
 
     private static void tick(MinecraftServer server) {

@@ -66,9 +66,12 @@ scoreboard objectives add pwa_rank8 dummy
 # The installed mod reasserts #mod every tick; a world opened without the mod falls back to mob rivals.
 scoreboard players set #mod pwa_lane 0
 gamerule keep_inventory true
+# Rook is a real player: vanilla blocks player-vs-player damage while this is off.
+gamerule pvp true
 scoreboard objectives add pwa_spawn dummy
 scoreboard objectives add pwa_diff dummy
 scoreboard objectives add pwa_pers dummy
 scoreboard objectives add pwa_dbg1 dummy
 scoreboard objectives add pwa_dbg2 dummy
 scoreboard objectives add pwa_dbg3 dummy
+scoreboard objectives add pwa_dbg4 dummy
