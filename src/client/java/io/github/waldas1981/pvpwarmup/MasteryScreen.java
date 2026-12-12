@@ -65,22 +65,24 @@ final class MasteryScreen extends Screen {
                 rebuildWidgets();
             });
         }
-        button("map." + arena, -142, 2, 68, () -> {
+        button("map." + arena, -142, 2, 140, () -> {
             arena = arena % DuelState.ARENAS.size() + 1;
             rebuildWidgets();
         });
-        button("tier." + tier, -70, 2, 68, () -> {
+        button("tier." + tier, 2, 2, 140, () -> {
             tier = tier % DuelState.TIERS.size() + 1;
             rebuildWidgets();
         });
-        button("diff." + (diff < 0 ? "auto" : diff), 2, 2, 68, () -> {
-            diff = diff >= DuelState.DIFFICULTIES - 1 ? -1 : diff + 1;
-            rebuildWidgets();
-        });
-        button("pers." + (pers < 0 ? "auto" : pers), 74, 2, 68, () -> {
-            pers = pers >= DuelState.PERSONALITIES - 1 ? -1 : pers + 1;
-            rebuildWidgets();
-        });
+        if (installed) {
+            button("diff." + (diff < 0 ? "auto" : diff), -142, 24, 140, () -> {
+                diff = diff >= DuelState.DIFFICULTIES - 1 ? -1 : diff + 1;
+                rebuildWidgets();
+            });
+            button("pers." + (pers < 0 ? "auto" : pers), 2, 24, 140, () -> {
+                pers = pers >= DuelState.PERSONALITIES - 1 ? -1 : pers + 1;
+                rebuildWidgets();
+            });
+        }
         button("duel", -142, 55, 140, () -> open(selected.id())).active = installed;
         if (installed) {
             button(stats == null ? "hub" : "lobby", 2, 55, 140, () -> open(0));
@@ -144,14 +146,8 @@ final class MasteryScreen extends Screen {
         if (installed) {
             String status = stats == null ? "Open the Academy or jump straight into a duel"
                 : stats.wins() + " W   /   " + stats.losses() + " L     Streak " + stats.streak() + "     Best " + stats.bestStreak();
-            g.centeredText(font, status, x, y + 27, 0xffc4d7f5);
-            String rival = switch (selected) {
-                case BOW -> "Skeleton archer";
-                case AXE -> "Axe vindicator";
-                case SPEAR -> "Spear husk";
-                default -> "Melee husk";
-            };
-            g.centeredText(font, rival + "   /   90 seconds   /   Solo", x, y + 40, 0xfff4fbff);
+            // The Difficulty and Style buttons sit at y+24; keep the record line beneath them.
+            g.centeredText(font, status + "     90 seconds   /   Solo", x, y + 46, 0xffc4d7f5);
         } else if (conflict) {
             g.centeredText(font, "Save folder already exists. Nothing replaced.", x, y + 26, 0xffffd46d);
             g.centeredText(font, "Check saves/PvP Mastery Academy", x, y + 39, 0xfff4fbff);
