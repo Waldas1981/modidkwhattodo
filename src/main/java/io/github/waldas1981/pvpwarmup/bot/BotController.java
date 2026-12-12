@@ -9,6 +9,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -211,7 +212,7 @@ final class BotController {
         float strength = bot.getAttackStrengthScale(0.5F);
         if (strength < settings.attackThreshold() || dist > settings.reach()) return;
         boolean whiff = random.nextDouble() < settings.missChance();
-        bot.swing(InteractionHand.MAIN_HAND, true);
+        bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         if (!whiff) bot.attack(target);
     }
 
