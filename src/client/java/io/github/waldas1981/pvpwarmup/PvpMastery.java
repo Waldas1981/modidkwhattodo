@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingContext;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -21,7 +22,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 
 public final class PvpMastery implements ClientModInitializer {
-    static final String WORLD = "PvP Mastery Academy";
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("pvp-mastery-coach.txt");
     static KeyMapping menu;
     private static boolean enabled = true;
@@ -36,7 +36,7 @@ public final class PvpMastery implements ClientModInitializer {
             // A read-only launcher still gets the in-memory switch.
         }
         menu = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.pvpwarmup.menu",
-            InputConstants.Type.KEYBOARD, InputConstants.KEY_K, KeyMapping.Category.MISC));
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_K, KeyMapping.Category.MISC), KeyMappingContext.IN_GAME);
         AcademyLink.register();
         AcademyHud.register();
         ClientTickEvents.END_CLIENT_TICK.register(PvpMastery::tick);
@@ -75,7 +75,7 @@ public final class PvpMastery implements ClientModInitializer {
         } else if (client.level == null && client.getConnection() == null) {
             pending = choice;
             remaining = 2400;
-            client.createWorldOpenFlows().openWorld(WORLD, () -> {
+            client.createWorldOpenFlows().openWorld(AcademyInstaller.WORLD, () -> {
                 pending = null;
                 client.gui.setScreen(screen);
             });

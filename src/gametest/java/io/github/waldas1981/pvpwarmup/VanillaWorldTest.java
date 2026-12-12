@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Predicate;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.main.Main;
@@ -15,20 +14,14 @@ import net.minecraft.world.item.Items;
 /** Second JVM: open the actual ZIP's contents using the stock game entry point, not Fabric Loader. */
 public final class VanillaWorldTest {
     public static void main(String[] args) throws Exception {
-        observe(client -> true);
-        Main.main(args);
-    }
-
-    static void observe(Predicate<Minecraft> ready) {
         var monitor = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().daemon().factory());
         monitor.scheduleWithFixedDelay(() -> {
             // Don't initialise Minecraft classes on the watcher thread during bootstrap.
             if (!Files.isRegularFile(Path.of("saves/PvP Mastery Academy/session.lock"))) return;
             var client = Minecraft.getInstance();
-            if (client != null) client.execute(() -> {
-                if (ready.test(client)) checkLobby(client);
-            });
+            if (client != null) client.execute(() -> checkLobby(client));
         }, 1, 1, TimeUnit.SECONDS);
+        Main.main(args);
     }
 
     private static void checkLobby(Minecraft client) {

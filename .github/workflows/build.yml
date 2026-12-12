@@ -27,7 +27,7 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y mesa-vulkan-drivers
           fi
-      - name: Play-test the coach, then launch the ZIP in vanilla and with the packaged JAR
+      - name: Play-test the Academy, then launch vanilla and a clean Fabric install
         run: timeout -k 15s 6m ./gradlew testVanillaWorld testInstalledMod --console=plain 2>&1 | tee gametest.log
         shell: bash
         env:
@@ -51,7 +51,7 @@ jobs:
           done
       - name: Check the installable JAR
         run: |
-          cd build/libs
+          cd build/release
           jar=(pvp-mastery-*.jar)
           test "${#jar[@]}" = 1
           unzip -p "$jar" fabric.mod.json | jq -e '.environment == "client" and (.jars | length == 6)'
@@ -59,10 +59,11 @@ jobs:
           unzip -Z1 "$jar" | grep -q '/AcademyHud.class$'
           if unzip -Z1 "$jar" | grep -Eq '(Test|AcademyArena|AcademyWorld).class$'; then exit 1; fi
           unzip -tq "$jar"
+          unzip -p "$jar" pvpwarmup/academy.zip | cmp - ../world/pvp-mastery-academy-*.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           archive: false
-          path: build/libs/pvp-mastery-*.jar
+          path: build/release/pvp-mastery-*.jar
           if-no-files-found: error
       - name: Check the standalone save ZIP
         run: |
@@ -73,6 +74,7 @@ jobs:
           unzip -Z1 "$world" > contents
           grep -Fx 'PvP Mastery Academy/level.dat' contents
           grep -Fx 'PvP Mastery Academy/datapacks/pvpwarmup/pack.mcmeta' contents
+          grep -Fx 'PvP Mastery Academy/datapacks/pvpwarmup/data/pvpwarmup/function/duel/rival.mcfunction' contents
           grep -Fx 'PvP Mastery Academy/data/minecraft/game_rules.dat' contents
           grep -Fx 'PvP Mastery Academy/data/minecraft/world_gen_settings.dat' contents
           grep -F '/region/' contents | grep -F '.mca'

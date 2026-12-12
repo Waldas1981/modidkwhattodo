@@ -32,6 +32,8 @@
   "pvpwarmup.tip.aim": "Slow down. Aim for one clean click per square.",
   "pvpwarmup.tip.tempo": "Tap once per beat. Only the first tap counts.",
   "pvpwarmup.tip.clean": "Nice control! Try to beat your streak.",
+  "pvpwarmup.toggle": "Turn the live Academy coach on or off. Your progress and menu stay available.",
+  "pvpwarmup.install": "Install Academy",
   "pvpwarmup.hub": "Open Academy",
   "pvpwarmup.duel": "Start duel",
   "pvpwarmup.skills": "Aim drills",

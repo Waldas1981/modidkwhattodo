@@ -1,9 +1,15 @@
 package io.github.waldas1981.pvpwarmup;
 
+import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+
+import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
@@ -16,6 +22,10 @@ final class MasteryScreen extends Screen {
     private int arena;
     private int tier;
     private boolean installed;
+    private boolean conflict;
+    private boolean failed;
+    private final Path archive = FabricLoader.getInstance().getModContainer("pvpwarmup").orElseThrow()
+        .findPath(AcademyInstaller.ARCHIVE).orElse(null);
 
     MasteryScreen(Screen previous, AcademyLink state) {
         super(text("title"));
@@ -37,12 +47,13 @@ final class MasteryScreen extends Screen {
 
     @Override
     protected void init() {
-        installed = stats != null || Files.isRegularFile(minecraft.getLevelSource().getBaseDir()
-            .resolve(PvpMastery.WORLD).resolve("level.dat"));
+        Path world = minecraft.getLevelSource().getBaseDir().resolve(AcademyInstaller.WORLD);
+        installed = stats != null || AcademyInstaller.ready(world);
+        conflict = !installed && Files.exists(world, LinkOption.NOFOLLOW_LINKS);
         button(PvpMastery.enabled() ? "on" : "off", 45, -103, 96, () -> {
             PvpMastery.toggle();
             rebuildWidgets();
-        });
+        }).setTooltip(Tooltip.create(text("toggle")));
         for (DuelKit kit : DuelKit.values()) {
             int i = kit.ordinal();
             button("kit." + kit.id(), -142 + i % 4 * 72, -63 + i / 4 * 24, 68, () -> {
@@ -59,7 +70,11 @@ final class MasteryScreen extends Screen {
             rebuildWidgets();
         });
         button("duel", -142, 55, 140, () -> open(selected.id())).active = installed;
-        button(stats == null ? "hub" : "lobby", 2, 55, 140, () -> open(0)).active = installed;
+        if (installed) {
+            button(stats == null ? "hub" : "lobby", 2, 55, 140, () -> open(0));
+        } else {
+            button("install", 2, 55, 140, this::install).active = !conflict && archive != null;
+        }
         boolean titleScreen = previous instanceof TitleScreen;
         button("playbook", -142, 81, titleScreen ? 92 : 140,
             () -> minecraft.gui.setScreen(new PlaybookScreen(this, selected)));
@@ -68,6 +83,17 @@ final class MasteryScreen extends Screen {
                 new SkillScreen(title, () -> System.nanoTime() / 1_000_000)));
         }
         button("close", titleScreen ? 50 : 2, 81, titleScreen ? 92 : 140, this::onClose);
+    }
+
+    private void install() {
+        if (conflict || archive == null || minecraft.level != null || minecraft.getConnection() != null) return;
+        try {
+            AcademyInstaller.install(archive, minecraft.getLevelSource().getBaseDir());
+            failed = false;
+        } catch (IOException e) {
+            failed = true;
+        }
+        rebuildWidgets();
     }
 
     private void open(int kit) {
@@ -114,11 +140,19 @@ final class MasteryScreen extends Screen {
                 default -> "Melee husk";
             };
             g.centeredText(font, rival + "   /   90 seconds   /   Solo", x, y + 40, 0xfff4fbff);
-        } else {
-            g.centeredText(font, "Extract the world under saves/", x, y + 26, 0xffffd46d);
+        } else if (conflict) {
+            g.centeredText(font, "Save folder already exists. Nothing replaced.", x, y + 26, 0xffffd46d);
+            g.centeredText(font, "Check saves/PvP Mastery Academy", x, y + 39, 0xfff4fbff);
+        } else if (failed || archive == null) {
+            g.centeredText(font, failed ? "Install failed. Extract the ZIP under saves/" : "Extract the world under saves/",
+                x, y + 26, 0xffffd46d);
             g.centeredText(font, "PvP Mastery Academy/level.dat", x, y + 39, 0xfff4fbff);
+        } else {
+            g.centeredText(font, "Install the Academy for NPC duels + lessons", x, y + 26, 0xffffd46d);
+            g.centeredText(font, "Adds a new solo world to your saves", x, y + 39, 0xfff4fbff);
         }
-        g.fill(x - 145, y + 55, x - 143, y + 73, accent);
+        int marker = installed ? x - 145 : x - 1;
+        g.fill(marker, y + 55, marker + 2, y + 73, accent);
         super.extractRenderState(g, mouseX, mouseY, delta);
     }
 }

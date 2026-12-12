@@ -77,11 +77,24 @@ tasks.register('academyZip', Zip) {
     archiveFileName = "pvp-mastery-academy-mc${project.minecraft_version}-${project.version}.zip"
 }
 
+// Build the regular mod without a game client, then add the verified save to the single-download release.
+// Reuse Loom's full JAR (including its manifest and nested API modules) and the actual vanilla ZIP.
+def masteryJar = tasks.register('masteryJar', Zip) {
+    dependsOn tasks.named('jar'), tasks.named('academyZip')
+    from(zipTree(tasks.named('jar', Jar).flatMap { it.archiveFile }))
+    from(tasks.named('academyZip', Zip).flatMap { it.archiveFile }) {
+        into 'pvpwarmup'
+        rename { 'academy.zip' }
+    }
+    destinationDirectory = layout.buildDirectory.dir('release')
+    archiveFileName = tasks.named('jar', Jar).flatMap { it.archiveFileName }
+}
+
 // The installed-mod check adds only this test observer (no extra Fabric API or dev libraries).
 def observerJar = tasks.register('observerJar', Jar) {
     from('src/gametest/probe')
     from(sourceSets.gametest.output.classesDirs) {
-        include '**/InstalledModTest.class', '**/VanillaWorldTest.class'
+        include '**/InstalledModTest.class'
     }
     destinationDirectory = layout.buildDirectory.dir('testTools')
     archiveFileName = 'observer.jar'
@@ -93,11 +106,12 @@ def observerJar = tasks.register('observerJar', Jar) {
     def directory = layout.buildDirectory.dir("run/${check}")
     def install = tasks.register("install${check}", Sync) {
         dependsOn tasks.named('academyZip')
-        from(zipTree(tasks.named('academyZip', Zip).flatMap { it.archiveFile })) {
-            into 'saves'
-        }
-        if (!vanilla) {
-            from([tasks.named('jar'), observerJar]) { into 'mods' }
+        if (vanilla) {
+            from(zipTree(tasks.named('academyZip', Zip).flatMap { it.archiveFile })) {
+                into 'saves'
+            }
+        } else {
+            from([masteryJar, observerJar]) { into 'mods' }
         }
         into directory
         outputs.upToDateWhen { false }
@@ -113,11 +127,11 @@ def observerJar = tasks.register('observerJar', Jar) {
             getClasspath().from(sourceSets.gametest.output.classesDirs)
             getMainClass().set('io.github.waldas1981.pvpwarmup.VanillaWorldTest')
         }
-        programArgs.addAll('--version', project.minecraft_version, '--username', 'PracticeTest',
-            '--accessToken', '0', '--quickPlaySingleplayer', 'PvP Mastery Academy')
+        programArgs.addAll('--version', project.minecraft_version, '--username', 'PracticeTest', '--accessToken', '0')
+        if (vanilla) programArgs.addAll('--quickPlaySingleplayer', 'PvP Mastery Academy')
         doLast {
             if (!directory.get().file('verified.ok').asFile.isFile()) {
-                throw new GradleException("${check}: Minecraft did not activate the spear pad")
+                throw new GradleException("${check}: Academy launch verification did not complete")
             }
         }
     }
