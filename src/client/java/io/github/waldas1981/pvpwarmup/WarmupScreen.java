@@ -4,6 +4,8 @@ import java.util.Locale;
 import java.util.function.LongSupplier;
 import java.util.random.RandomGenerator;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -100,7 +102,7 @@ final class WarmupScreen extends Screen {
         if (round == null || finished) {
             return super.mouseClicked(event, doubleClick);
         }
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             round.click(elapsed(), event.x(), event.y());
             return true;
         }

@@ -61,3 +61,15 @@ tasks.named('runClientGameTest') {
         options.text = 'version:5023\npreferredGraphicsBackend:"opengl"\n'
     }
 }
+
+tasks.named('runClientGameTest') {
+    systemProperty 'pvpwarmup.pack', layout.projectDirectory.dir('academy').asFile.absolutePath
+    systemProperty 'pvpwarmup.icon', layout.projectDirectory.file('src/main/resources/assets/pvpwarmup/icon.png').asFile.absolutePath
+}
+
+tasks.register('academyZip', Zip) {
+    dependsOn tasks.named('runClientGameTest')
+    from layout.buildDirectory.dir('run/clientGameTest/export')
+    destinationDirectory = layout.buildDirectory.dir('world')
+    archiveFileName = "pvp-warmup-academy-mc${project.minecraft_version}-${project.version}.zip"
+}

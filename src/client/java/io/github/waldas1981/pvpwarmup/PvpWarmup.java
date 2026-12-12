@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 public final class PvpWarmup implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        AcademyLink.register();
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!(screen instanceof TitleScreen title) || client.level != null || client.getConnection() != null) {
                 return;

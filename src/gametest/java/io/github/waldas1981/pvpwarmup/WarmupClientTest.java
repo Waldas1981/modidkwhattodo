@@ -3,14 +3,15 @@ package io.github.waldas1981.pvpwarmup;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
-/** Separate test mod: exercise real menu navigation and rendering without entering a world. */
+/** Separate test mod: exercise menu navigation, build the Academy and load the exact exported save. */
 public final class WarmupClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -39,13 +40,24 @@ public final class WarmupClientTest implements FabricClientGameTest {
             time.addAndGet(3_312);
             context.waitTick();
             context.takeScreenshot(mode);
-            context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             time.addAndGet(PracticeRound.DURATION);
             context.waitTick();
             context.clickScreenButton("pvpwarmup.retry");
-            context.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         }
         context.clickScreenButton("pvpwarmup.back");
         context.waitForScreen(TitleScreen.class);
+
+        var save = AcademyWorld.create(context);
+        try (var world = save.open()) {
+            context.waitTicks(10);
+            var academy = context.computeOnClient(AcademyLink::current);
+            if (academy == null || academy.lane() != 0) {
+                throw new AssertionError("Expected Academy lobby in the exported world");
+            }
+            world.getConnection().waitForChunksRender();
+            context.takeScreenshot("academy");
+        }
     }
 }
