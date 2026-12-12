@@ -48,12 +48,12 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         skipPause();
         check(state().duel().hp() > 0, "Rook must have health");
         check(world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().stream()
-                .anyMatch(p -> p.getScoreboardTags().contains("pwa_rival")
+                .anyMatch(p -> p.entityTags().contains("pwa_rival")
                     && p.getDisplayName().getString().equals("Rook"))),
             "Rook must be a real AI player, not a mob");
         var spawn = world.getServer().computeOnServer(server -> {
             for (var player : server.getPlayerList().getPlayers()) {
-                if (player.getScoreboardTags().contains("pwa_rival")) return new double[]{player.getX(), player.getZ()};
+                if (player.entityTags().contains("pwa_rival")) return new double[]{player.getX(), player.getZ()};
             }
             return null;
         });
@@ -72,7 +72,7 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         context.waitTicks(20);
         check(world.getServer().computeOnServer(server -> {
             for (var player : server.getPlayerList().getPlayers()) {
-                if (player.getScoreboardTags().contains("pwa_rival")) {
+                if (player.entityTags().contains("pwa_rival")) {
                     return Math.hypot(player.getX() - spawn[0], player.getZ() - spawn[1]) > 1.0;
                 }
             }

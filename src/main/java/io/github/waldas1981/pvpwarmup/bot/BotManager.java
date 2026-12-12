@@ -45,7 +45,7 @@ public final class BotManager {
     }
 
     public static boolean isBot(net.minecraft.world.entity.Entity entity) {
-        return entity.getScoreboardTags().contains(BOT_TAG);
+        return entity.entityTags().contains(BOT_TAG);
     }
 
     private static void markInstalled(MinecraftServer server) {
@@ -213,6 +213,10 @@ public final class BotManager {
         Objective target = scoreboard.getObjective(objective);
         if (target == null) return null;
         return scoreboard.getPlayerScoreInfo(owner, target);
+    }
+
+    private static void writeScore(MinecraftServer server, ServerPlayer player, String objective, int value) {
+        writeScore(server, player.getScoreboardName(), objective, value);
     }
 
     private static void writeScore(MinecraftServer server, String owner, String objective, int value) {

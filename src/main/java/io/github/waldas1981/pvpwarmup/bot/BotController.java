@@ -211,7 +211,7 @@ final class BotController {
         float strength = bot.getAttackStrengthScale(0.5F);
         if (strength < settings.attackThreshold() || dist > settings.reach()) return;
         boolean whiff = random.nextDouble() < settings.missChance();
-        bot.swing(InteractionHand.MAIN_HAND);
+        bot.swing(InteractionHand.MAIN_HAND, true);
         if (!whiff) bot.attack(target);
     }
 
