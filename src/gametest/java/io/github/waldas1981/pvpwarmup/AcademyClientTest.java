@@ -57,8 +57,13 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         context.waitTicks(5);
         check(state().lane() == 6 && state().duel().kit() == 1 && state().duel().arena() == 3, "Vanilla duel pad");
         skipPause();
-        context.waitTicks(120);
-        check(state().duel().taken() > 0, "Rook did not reach and hurt the player");
+        for (int i = 0; i < 20 && state().duel().taken() == 0; ++i) context.waitTicks(10);
+        if (state().duel().taken() <= 0) {
+            command("data get entity @e[tag=pwa_rival,limit=1] Pos");
+            command("data get entity @p Pos");
+            command("data get entity @p Health");
+            throw new AssertionError("Rook did not reach and hurt the player: " + state());
+        }
         context.takeScreenshot("rook");
         command("kill @p");
         context.waitTicks(8);
@@ -68,6 +73,12 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
             command("execute as @a run trigger pwa_duel set " + kit);
             context.waitTicks(4);
             check(state().lane() == 6 && state().duel().kit() == kit, "Vanilla kit " + kit);
+            if (kit == 8) {
+                check(state().pause() == -1, "Freestyle must wait for the player");
+                command("tp @a 0.5 -34 18.5");
+                context.waitTicks(3);
+                check(state().pause() > 0, "Leaving gold should start the demo");
+            }
             skipPause();
             check(state().duel().hp() > 0, "Missing rival for kit " + kit);
             leave();

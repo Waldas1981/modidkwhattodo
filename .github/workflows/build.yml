@@ -37,13 +37,13 @@ jobs:
         if: failure() || cancelled()
         run: |
           if test -f gametest.log; then
-            tail_log=$(tail -90 gametest.log)
+            tail_log=$(tail -90 gametest.log | cut -c1-520 | tail -c 3700)
             tail_log=${tail_log//'%'/'%25'}
             echo "::notice title=Client status::${tail_log//$'\n'/'%0A'}"
           fi
           for log in gradle.log gametest.log build/run/*/logs/latest.log; do
             test -f "$log" || continue
-            errors=$(grep -E -A4 'error:|ERROR|Exception:|AssertionError|^\* What went wrong:|Failed to (load|parse)|Unknown or incomplete command|Couldn.t (load|parse)|Failed to execute|Caused by:' "$log" | tail -90)
+            errors=$(grep -E -A4 'error:|ERROR|Exception:|AssertionError|^\* What went wrong:|Failed to (load|parse)|Unknown or incomplete command|Couldn.t (load|parse)|Failed to execute|Caused by:' "$log" | cut -c1-580 | tail -c 3700)
             if [ -n "$errors" ]; then
               errors=${errors//'%'/'%25'}
               echo "::error title=$log::${errors//$'\n'/'%0A'}"

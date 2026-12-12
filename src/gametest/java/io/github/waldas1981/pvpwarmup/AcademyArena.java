@@ -55,7 +55,7 @@ final class AcademyArena {
         command("setworldspawn 0 65 21 180 6");
         command("time set 1000");
         for (String rule : new String[] {"fall_damage", "show_advancement_messages", "mob_drops", "spawn_phantoms",
-                "block_drops", "spawn_wandering_traders", "send_command_feedback", "mob_griefing", "pvp"}) {
+                "natural_health_regeneration", "block_drops", "spawn_wandering_traders", "send_command_feedback", "mob_griefing", "pvp"}) {
             command("gamerule " + rule + " false");
         }
         command("gamerule keep_inventory true");

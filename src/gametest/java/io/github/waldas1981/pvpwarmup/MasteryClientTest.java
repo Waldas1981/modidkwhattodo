@@ -28,6 +28,18 @@ public final class MasteryClientTest implements FabricClientGameTest {
         if (PvpMastery.enabled()) throw new AssertionError("Coach toggle failed");
         context.clickScreenButton("pvpwarmup.off");
         if (!PvpMastery.enabled()) throw new AssertionError("Coach did not activate");
+        context.clickScreenButton("pvpwarmup.playbook");
+        context.waitForScreen(PlaybookScreen.class);
+        context.clickScreenButton("pvpwarmup.rehearse");
+        context.getInput().pressKey(opts -> opts.keyHotbarSlots[0]);
+        context.getInput().pressKey(opts -> opts.keyRight);
+        context.getInput().pressKey(opts -> opts.keyUse);
+        context.getInput().pressKey(opts -> opts.keyAttack);
+        if (!context.computeOnClient(client -> ((PlaybookScreen) client.gui.screen()).complete())) {
+            throw new AssertionError("Mapped keys and clicks did not complete the Diamond guide");
+        }
+        context.takeScreenshot("kit-guide");
+        context.clickScreenButton("pvpwarmup.close");
         context.clickScreenButton("pvpwarmup.skills");
         context.waitForScreen(SkillScreen.class);
         context.takeScreenshot("drills");

@@ -60,13 +60,14 @@ final class MasteryScreen extends Screen {
         });
         button("duel", -142, 55, 140, () -> open(selected.id())).active = installed;
         button(stats == null ? "hub" : "lobby", 2, 55, 140, () -> open(0)).active = installed;
-        if (previous instanceof TitleScreen titleScreen) {
-            button("skills", -142, 81, 140, () -> minecraft.gui.setScreen(
-                new SkillScreen(titleScreen, () -> System.nanoTime() / 1_000_000)));
-            button("close", 2, 81, 140, this::onClose);
-        } else {
-            button("close", -70, 81, 140, this::onClose);
+        boolean titleScreen = previous instanceof TitleScreen;
+        button("playbook", -142, 81, titleScreen ? 92 : 140,
+            () -> minecraft.gui.setScreen(new PlaybookScreen(this, selected)));
+        if (previous instanceof TitleScreen title) {
+            button("skills", -46, 81, 92, () -> minecraft.gui.setScreen(
+                new SkillScreen(title, () -> System.nanoTime() / 1_000_000)));
         }
+        button("close", titleScreen ? 50 : 2, 81, titleScreen ? 92 : 140, this::onClose);
     }
 
     private void open(int kit) {
@@ -93,7 +94,7 @@ final class MasteryScreen extends Screen {
         g.fill(x - 152, y - 112, x + 152, y + 109, 0xff0b1425);
         g.fill(x - 152, y - 112, x + 152, y - 110, accent);
         g.text(font, "P V P   /   M A S T E R Y", x - 141, y - 98, accent);
-        g.text(font, "01    CHOOSE YOUR KIT", x - 141, y - 78, 0xffc4d7f5);
+        g.text(font, "CHOOSE YOUR KIT", x - 141, y - 78, 0xffc4d7f5);
         String rank = stats == null ? "8 KITS" : stats.rank(selected.id());
         g.text(font, rank, x + 141 - font.width(rank), y - 78, accent);
         for (DuelKit kit : DuelKit.values()) {

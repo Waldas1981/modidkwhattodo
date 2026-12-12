@@ -280,7 +280,7 @@ final class AcademyHud {
         return mapping.isUnbound() ? "Bind " + key.action : mapping.getTranslatedKeyMessage().getString();
     }
 
-    private static KeyMapping mapping(Options options, Key key) {
+    static KeyMapping mapping(Options options, Key key) {
         return switch (key) {
             case FIRST -> options.keyHotbarSlots[0];
             case SECOND -> options.keyHotbarSlots[1];
