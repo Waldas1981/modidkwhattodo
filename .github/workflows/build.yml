@@ -1,0 +1,68 @@
+name: PvP Warmup
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+      - name: Test and build the mod
+        run: ./gradlew build
+      - name: Exercise the title screen and drills in Minecraft
+        run: xvfb-run -a ./gradlew runClientGameTest
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+      - name: Check the installable JAR
+        run: |
+          cd build/libs
+          jar=(pvp-warmup-*.jar)
+          test "${#jar[@]}" = 1
+          unzip -p "$jar" fabric.mod.json | jq -e '.environment == "client" and (.jars | length == 2)'
+          unzip -Z1 "$jar" | grep -q '/PvpWarmup.class$'
+          if unzip -Z1 "$jar" | grep -q '/WarmupClientTest.class$'; then exit 1; fi
+          sha256sum "$jar" > "$jar.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: pvp-warmup
+          path: build/libs/pvp-warmup-*.jar*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: menu-screenshots
+          path: build/run/clientGameTest/screenshots/*.png
+          if-no-files-found: ignore
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: pvp-warmup
+      - name: Publish a lasting download on GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c *.jar.sha256
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" *.jar *.jar.sha256
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes *.jar *.jar.sha256
+          fi
