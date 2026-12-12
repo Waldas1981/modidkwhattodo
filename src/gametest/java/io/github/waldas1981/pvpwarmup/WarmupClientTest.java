@@ -58,6 +58,20 @@ public final class WarmupClientTest implements FabricClientGameTest {
             }
             world.getConnection().waitForChunksRender();
             context.takeScreenshot("academy");
+            world.getServer().runCommand("tp @a -8.5 65 5.5");
+            context.waitTicks(5);
+            academy = context.computeOnClient(AcademyLink::current);
+            if (academy == null || academy.lane() != 2 || academy.pause() <= 0) {
+                throw new AssertionError("Spear pad did not start its lesson: " + academy);
+            }
+            context.waitTicks(85);
+            context.takeScreenshot("spear");
+            context.getInput().pressKey(options -> options.keyAttack);
+            context.waitTicks(3);
+            academy = context.computeOnClient(AcademyLink::current);
+            if (academy.hits() != 1) {
+                throw new AssertionError("A live spear jab did not count: " + academy);
+            }
         }
     }
 }

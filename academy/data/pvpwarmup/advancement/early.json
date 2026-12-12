@@ -1,0 +1,40 @@
+{
+  "criteria": {
+    "action": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:mannequin"
+          }
+        },
+        "damage": {
+          "type": {
+            "direct_entity": {
+              "minecraft:entity_type": "minecraft:player",
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": "minecraft:iron_sword"
+                }
+              }
+            },
+            "tags": [
+              {
+                "expected": true,
+                "id": "#minecraft:is_player_attack"
+              }
+            ]
+          },
+          "dealt": {
+            "max": 5.4999
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "pvpwarmup:event/early"
+  }
+}

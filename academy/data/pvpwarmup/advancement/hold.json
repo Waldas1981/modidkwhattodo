@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "action": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "minecraft:iron_spear"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "pvpwarmup:event/hold"
+  }
+}

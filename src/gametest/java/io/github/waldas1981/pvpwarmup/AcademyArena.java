@@ -44,7 +44,7 @@ final class AcademyArena {
         block(0, 63, 16, "lodestone");
         block(1, 63, 16, "chiseled_tuff_bricks");
         if (!level.getBlockState(new BlockPos(0, 63, 16)).is(Blocks.LODESTONE)
-                || !level.getBlockState(new BlockPos(10, 69, -7)).is(Blocks.PURPLE_CONCRETE)) {
+                || !level.getBlockState(new BlockPos(10, 68, -8)).is(Blocks.SEA_LANTERN)) {
             throw new AssertionError("Arena failed to generate");
         }
         command("setworldspawn 0 65 21 180 6");

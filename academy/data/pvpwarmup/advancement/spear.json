@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "action": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "minecraft:mannequin"
+          }
+        },
+        "damage": {
+          "type": {
+            "direct_entity": {
+              "minecraft:entity_type": "minecraft:player",
+              "minecraft:equipment": {
+                "mainhand": {
+                  "items": "minecraft:iron_spear"
+                }
+              }
+            },
+            "tags": [
+              {
+                "expected": true,
+                "id": "#pvpwarmup:spear"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "pvpwarmup:event/spear"
+  }
+}

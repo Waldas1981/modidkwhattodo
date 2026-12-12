@@ -1,0 +1,7 @@
+execute if score @s pwa_lane matches 1 run tellraw @s [{text:"01  TEMPO   ",bold:true,color:"green"},{text:"Follow the moving dummy. Wait for a full sword swing. Land 3 clean hits.",color:"white"}]
+execute if score @s pwa_lane matches 2 run tellraw @s [{text:"02  SPEAR JAB   ",bold:true,color:"aqua"},{text:"Stay on the blue band, 2-4.5 blocks out. Tap Attack once the spear is ready.",color:"white"}]
+execute if score @s pwa_lane matches 3 run tellraw @s [{text:"03  CHARGE   ",bold:true,color:"gold"},{text:"Hold Use, then sprint down the runway. Keep Use held through contact.",color:"white"}]
+execute if score @s pwa_lane matches 4 run tellraw @s [{text:"04  MACE DROP   ",bold:true,color:"light_purple"},{text:"Walk off the purple ledge. Look down and land a falling mace smash.",color:"white"}]
+execute if score @s pwa_lane matches 5 run tellraw @s [{text:"05  WIND SWAP   ",bold:true,color:"red"},{text:"Use a wind charge at your feet. Switch to the mace in mid-air and smash on the way down.",color:"white"}]
+tellraw @s [{text:"3 reps   /   ",color:"gray"},{text:"[Restart]",color:"aqua",click_event:{action:"run_command",command:"/trigger pwa_again"}},{text:"   ",color:"gray"},{text:"[Lobby]",color:"yellow",click_event:{action:"run_command",command:"/trigger pwa_exit"}},{text:"   or hold Sneak",color:"gray"}]
+title @s actionbar {text:"Watch first   /   Start on the chime",color:"aqua"}
