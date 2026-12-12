@@ -29,11 +29,21 @@ public class DuelTest {
         assertThrows(IllegalArgumentException.class, () -> new DuelState.Selection(-1, 1, 1));
         assertThrows(IllegalArgumentException.class, () -> new DuelState.Selection(1, 4, 1));
         assertThrows(IllegalArgumentException.class, () -> new DuelState.Selection(1, 1, 0));
+        // Difficulty and personality extend the selection: -1 stays auto, bounds are enforced.
+        assertEquals(-1, new DuelState.Selection(1, 1, 1).diff());
+        assertEquals(6, new DuelState.Selection(1, 1, 1, 6, 10).diff());
+        assertEquals(10, new DuelState.Selection(1, 1, 1, 6, 10).pers());
+        assertThrows(IllegalArgumentException.class, () -> new DuelState.Selection(1, 1, 1, 7, 1));
+        assertThrows(IllegalArgumentException.class, () -> new DuelState.Selection(1, 1, 1, -2, 1));
+        assertThrows(IllegalArgumentException.class, () -> new DuelState.Selection(1, 1, 1, 1, 11));
+        assertThrows(IllegalArgumentException.class, () -> new DuelState.Selection(1, 1, 1, 1, -2));
+        assertEquals(7, DuelState.DIFFICULTIES);
+        assertEquals(11, DuelState.PERSONALITIES);
     }
 
     @Test public void progressIsPerKitAndSnapshotDoesNotChangeWithLiveScores() {
         var badges = new ArrayList<>(List.of(1, 3, 0, 2, 0, 0, 0, 0));
-        var duel = new DuelState(4, 2, 2, 1, 0, 80, 50, 0, 1, 0, 3, 1, 1, 2, badges);
+        var duel = new DuelState(4, 2, 2, -1, -1, 1, 0, 80, 50, 0, 1, 0, 3, 1, 1, 2, badges);
         badges.set(3, 3);
         assertEquals("Rookie", duel.rank(1));
         assertEquals("Master", duel.rank(2));

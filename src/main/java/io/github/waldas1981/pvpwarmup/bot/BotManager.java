@@ -129,7 +129,7 @@ public final class BotManager {
         int tier = Math.clamp(readScore(server, human, "pwa_tier"), 1, 3);
         int difficulty = optionalScore(server, human, "pwa_diff");
         int personality = optionalScore(server, human, "pwa_pers");
-        BotSettings settings = BotSettings.of(tier, kit, difficulty, personality);
+        BotSettings settings = BotSettings.of(tier, kit, difficulty, personality, customOverrides());
 
         ServerLevel level = human.level();
         GameProfile profile = new GameProfile(BOT_ID, BOT_NAME);
@@ -209,6 +209,20 @@ public final class BotManager {
             }
         }
         inventory.setSelectedSlot(kit == 3 ? 1 : kit == 4 ? 2 : 0);
+    }
+
+    /** Custom difficulty is individually configurable through config/pvp-mastery-bot.properties. */
+    private static java.util.Properties customOverrides() {
+        var overrides = new java.util.Properties();
+        var file = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
+            .resolve("pvp-mastery-bot.properties");
+        if (!java.nio.file.Files.isRegularFile(file)) return overrides;
+        try (var reader = java.nio.file.Files.newBufferedReader(file)) {
+            overrides.load(reader);
+        } catch (java.io.IOException failure) {
+            LOGGER.warn("pvp-mastery-bot.properties could not be read", failure);
+        }
+        return overrides;
     }
 
     private static void retireHalfAddedRivals(MinecraftServer server) {

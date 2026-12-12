@@ -21,6 +21,8 @@ final class MasteryScreen extends Screen {
     private DuelKit selected;
     private int arena;
     private int tier;
+    private int diff;
+    private int pers;
     private boolean installed;
     private boolean conflict;
     private boolean failed;
@@ -34,6 +36,8 @@ final class MasteryScreen extends Screen {
         selected = stats == null ? DuelKit.DIAMOND : DuelKit.at(stats.kit());
         arena = stats == null ? 1 : stats.arena();
         tier = stats == null ? 1 : stats.tier();
+        diff = stats == null ? -1 : stats.diff();
+        pers = stats == null ? -1 : stats.pers();
     }
 
     private static Component text(String label) {
@@ -61,12 +65,20 @@ final class MasteryScreen extends Screen {
                 rebuildWidgets();
             });
         }
-        button("map." + arena, -142, 2, 140, () -> {
+        button("map." + arena, -142, 2, 68, () -> {
             arena = arena % DuelState.ARENAS.size() + 1;
             rebuildWidgets();
         });
-        button("tier." + tier, 2, 2, 140, () -> {
+        button("tier." + tier, -70, 2, 68, () -> {
             tier = tier % DuelState.TIERS.size() + 1;
+            rebuildWidgets();
+        });
+        button("diff." + (diff < 0 ? "auto" : diff), 2, 2, 68, () -> {
+            diff = diff >= DuelState.DIFFICULTIES - 1 ? -1 : diff + 1;
+            rebuildWidgets();
+        });
+        button("pers." + (pers < 0 ? "auto" : pers), 74, 2, 68, () -> {
+            pers = pers >= DuelState.PERSONALITIES - 1 ? -1 : pers + 1;
             rebuildWidgets();
         });
         button("duel", -142, 55, 140, () -> open(selected.id())).active = installed;
@@ -97,7 +109,7 @@ final class MasteryScreen extends Screen {
     }
 
     private void open(int kit) {
-        PvpMastery.launch(minecraft, new DuelState.Selection(kit, arena, tier), this);
+        PvpMastery.launch(minecraft, new DuelState.Selection(kit, arena, tier, diff, pers), this);
     }
 
     @Override

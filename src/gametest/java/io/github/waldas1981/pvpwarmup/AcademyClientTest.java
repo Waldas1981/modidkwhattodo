@@ -39,6 +39,20 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         context.clickScreenButton("pvpwarmup.kit.4");
         context.clickScreenButton("pvpwarmup.map.1");
         context.clickScreenButton("pvpwarmup.tier.1");
+        // Cycle Auto -> Beginner difficulty; walk the style button Auto -> ... -> Adaptive
+        // (a non-kit default) so the scores that reach the bot are the menu's, not fallbacks.
+        context.clickScreenButton("pvpwarmup.diff.auto");
+        context.clickScreenButton("pvpwarmup.pers.auto");
+        context.clickScreenButton("pvpwarmup.pers.0");
+        context.clickScreenButton("pvpwarmup.pers.1");
+        context.clickScreenButton("pvpwarmup.pers.2");
+        context.clickScreenButton("pvpwarmup.pers.3");
+        context.clickScreenButton("pvpwarmup.pers.4");
+        context.clickScreenButton("pvpwarmup.pers.5");
+        context.clickScreenButton("pvpwarmup.pers.6");
+        context.clickScreenButton("pvpwarmup.pers.7");
+        context.clickScreenButton("pvpwarmup.pers.8");
+        context.clickScreenButton("pvpwarmup.pers.9");
         context.takeScreenshot("loadouts");
         context.clickScreenButton("pvpwarmup.duel");
         context.waitForScreen(null);
@@ -46,6 +60,9 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         var duel = state().duel();
         check(state().lane() == 6 && duel.kit() == 4 && duel.arena() == 2 && duel.tier() == 2,
             "Chosen kit, arena and difficulty must reach the world");
+        check(duel.diff() == 0 && duel.pers() == 10,
+            "Chosen bot difficulty and personality must reach the world: diff=" + duel.diff()
+                + " pers=" + duel.pers());
         skipPause();
         requireRook();
         check(world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().stream()

@@ -34,6 +34,11 @@ public record BotSettings(
         int shotCooldown) {
 
     public static BotSettings of(int tier, int kit, int difficulty, int personalityId) {
+        return of(tier, kit, difficulty, personalityId, new Properties());
+    }
+
+    /** Custom difficulty reads its individual overrides (speed, reaction, accuracy...) from {@code overrides}. */
+    public static BotSettings of(int tier, int kit, int difficulty, int personalityId, Properties overrides) {
         int resolvedDifficulty = difficulty >= 0 ? Math.clamp(difficulty, 0, 6)
             : switch (Math.clamp(tier, 1, 3)) {
                 case 1 -> 0;
@@ -42,7 +47,7 @@ public record BotSettings(
             };
         BotPersonality personality = personalityId >= 0 ? BotPersonality.at(personalityId)
             : BotPersonality.autoForKit(kit);
-        if (resolvedDifficulty == 6) return custom(personality, kit, new Properties());
+        if (resolvedDifficulty == 6) return custom(personality, kit, overrides == null ? new Properties() : overrides);
         return build(resolvedDifficulty, personality, kit);
     }
 

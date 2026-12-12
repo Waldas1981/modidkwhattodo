@@ -92,4 +92,20 @@ public class BotSettingsTest {
         broken.setProperty("speed", "fast");
         assertEquals(0.245, BotSettings.custom(BotPersonality.SWORD, 1, broken).speed(), 1e-9);
     }
+
+    @Test
+    public void customSelectionAppliesTheProvidedProperties() {
+        var overrides = new Properties();
+        overrides.setProperty("speed", "0.33");
+        overrides.setProperty("reaction", "5");
+        // Difficulty 6 = Custom: individual overrides ride on the of() entry point the bot uses.
+        var custom = BotSettings.of(1, 1, 6, -1, overrides);
+        assertEquals(6, custom.difficulty());
+        assertEquals(0.33, custom.speed(), 1e-9);
+        assertEquals(5, custom.reactionTicks());
+        // Without properties the same selection falls back to Expert defaults.
+        assertEquals(0.245, BotSettings.of(1, 1, 6, -1).speed(), 1e-9);
+        // Auto difficulty never consults the overrides.
+        assertEquals(0.165, BotSettings.of(1, 1, -1, -1, overrides).speed(), 1e-9);
+    }
 }

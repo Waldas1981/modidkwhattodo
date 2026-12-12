@@ -48,6 +48,8 @@ record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int 
             } else {
                 scores.set("map", choice.arena());
                 scores.set("tier", choice.tier());
+                scores.set("diff", choice.diff());
+                scores.set("pers", choice.pers());
                 scores.set("duel", choice.kit());
             }
         });
@@ -86,7 +88,8 @@ record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int 
 
     private record Scores(Scoreboard board, ServerPlayer player) {
         DuelState duel() {
-            return new DuelState(get("kit"), get("map"), get("tier"), get("result"), get("npc"),
+            return new DuelState(get("kit"), get("map"), get("tier"), get("diff"), get("pers"),
+                get("result"), get("npc"),
                 get("dealt"), get("taken"), get("blocked"), get("crystals"), get("shots"), get("wins"),
                 get("losses"), get("streak"), get("high"), List.of(get("rank1"), get("rank2"), get("rank3"),
                     get("rank4"), get("rank5"), get("rank6"), get("rank7"), get("rank8")));
@@ -100,7 +103,9 @@ record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int 
         int get(String name) {
             var objective = board.getObjective("pwa_" + name);
             var value = objective == null ? null : board.getPlayerScoreInfo(player, objective);
-            return value == null ? (name.equals("lane") ? -1 : 0) : value.value();
+            // lane, diff and pers are absent until set; 0 is a real value for the rest.
+            return value == null ? (name.equals("lane") || name.equals("diff") || name.equals("pers") ? -1 : 0)
+                : value.value();
         }
     }
 }
