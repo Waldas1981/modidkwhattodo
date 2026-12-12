@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "pvpwarmup",
+  "version": "${version}",
+  "name": "PvP Warmup",
+  "description": "Offline aim and timing drills on the title screen. No in-world features.",
+  "environment": "client",
+  "icon": "assets/pvpwarmup/icon.png",
+  "entrypoints": {
+    "client": ["io.github.waldas1981.pvpwarmup.PvpWarmup"]
+  },
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "${minecraft}",
+    "java": ">=21",
+    "fabric-screen-api-v1": "*"
+  }
+}
