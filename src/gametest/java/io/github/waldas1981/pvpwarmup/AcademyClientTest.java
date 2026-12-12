@@ -100,14 +100,13 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
                 }
                 builder.append("bots=").append(botCount).append(" botHealth=").append(botHealth)
                     .append(" botDead=").append(botDead)
-                    .append(" difficulty=").append(server.getDifficulty())
-                    .append(" pvp=").append(server.isPvpAllowed());
+                    .append(" difficulty=").append(server.overworld().getDifficulty());
                 for (var player : server.getPlayerList().getPlayers()) {
                     if (player.entityTags().contains("pwa_bot")) {
                         builder.append(" botCreative=").append(player.isCreative())
                             .append(" botSpectator=").append(player.isSpectator())
                             .append(" botGodmode=").append(player.getAbilities().invulnerable)
-                            .append(" botInvulnerableTime=").append(player.invulnerableTime)
+                            .append(" botInvulnerable=").append(player.isInvulnerable())
                             .append(" botGameMode=").append(player.gameMode.getGameModeForPlayer());
                     }
                 }
