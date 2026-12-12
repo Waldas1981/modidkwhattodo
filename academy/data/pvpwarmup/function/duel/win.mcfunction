@@ -1,4 +1,5 @@
 scoreboard players set @s pwa_result 1
+scoreboard players set @s pwa_npc 0
 scoreboard players add @s pwa_wins 1
 scoreboard players add @s pwa_streak 1
 scoreboard players operation @s pwa_high > @s pwa_streak

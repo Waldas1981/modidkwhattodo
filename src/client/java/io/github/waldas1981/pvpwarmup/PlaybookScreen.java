@@ -78,6 +78,14 @@ final class PlaybookScreen extends Screen {
         g.fillGradient(0, 0, width, height, 0xff071121, 0xff15334a);
     }
 
+    private void line(GuiGraphicsExtractor g, String text, int x, int y, int color) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(Math.min(1f, 178f / Math.max(1, font.width(text))));
+        g.text(font, text, 0, 0, color);
+        g.pose().popMatrix();
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int x = width / 2;
@@ -96,12 +104,10 @@ final class PlaybookScreen extends Screen {
             g.fill(x - 139, top, x + 139, top + 30, i == step ? 0xff1d3750 : 0xff142339);
             g.fill(x - 139, top, x - 137, top + 30, color);
             g.text(font, "0" + (i + 1), x - 129, top + 11, color);
-            g.text(font, cue.message(), x - 105, top + 5, 0xfff3faff);
-            g.pose().pushMatrix();
-            g.pose().translate(x - 105, top + 17);
-            g.pose().scale(Math.min(1f, 232f / Math.max(1, font.width(binds))));
-            g.text(font, binds, 0, 0, color);
-            g.pose().popMatrix();
+            line(g, cue.message(), x - 105, top + 5, 0xfff3faff);
+            line(g, binds, x - 105, top + 17, color);
+            int elapsed = i * 20 + (step == i ? ticks / 2 % 20 : 12);
+            KitDiagram.draw(g, x + 78, top + 4, kit, elapsed);
             if (practice == null && step == i) {
                 g.fill(x - 137, top + 29, x - 137 + ticks % 40 * 276 / 40, top + 30, color);
             }

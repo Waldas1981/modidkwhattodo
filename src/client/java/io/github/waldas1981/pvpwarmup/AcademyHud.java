@@ -8,6 +8,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Items;
 
 import static io.github.waldas1981.pvpwarmup.Lesson.Key;
 
@@ -142,11 +143,11 @@ final class AcademyHud {
         boolean demo = state.pause() > 0;
         String badge = demo ? "DEMO  " + (1 + (80 - state.pause()) / 20) + " / 4" : (1800 - state.clock() + 19) / 20 + " s";
         panel(86, kit.color, kit.name + "  /  " + DuelState.TIERS.get(stats.tier() - 1), badge);
-        var cue = demo ? kit.demo(state.pause()) : kit.next(motion, client.player.getHealth() / 2,
-            stats.crystals(), stats.shots());
+        var cue = demo ? kit.demo(state.pause()) : liveCue(client, kit, motion);
         line(cue.message(), 26, TEXT);
         keys(cue, kit.color, demo);
         if (demo) {
+            KitDiagram.draw(g, 174, 38, kit, 80 - state.pause());
             meter((80 - state.pause()) / 80f, kit.color);
             line(DuelState.ARENAS.get(stats.arena() - 1) + "   /   Rook appears on the chime", 71, DIM);
         } else {
@@ -155,6 +156,30 @@ final class AcademyHud {
             meter(charge, charge >= 1 ? MINT : kit.color);
             line("Rook " + stats.hp() + " HP   /   " + menuKey() + " for kits or lobby", 71, DIM);
         }
+    }
+
+    private Lesson.Cue liveCue(Minecraft client, DuelKit kit, Lesson.Motion motion) {
+        var inventory = client.player.getInventory();
+        var supplies = new DuelKit.Supplies(inventory.getItem(3).is(Items.GOLDEN_APPLE),
+            inventory.getItem(2).is(Items.SPLASH_POTION), inventory.getItem(4).is(Items.SPLASH_POTION));
+        if (kit == DuelKit.FREESTYLE) {
+            // The player can completely rearrange this hotbar, so never assume a particular slot.
+            var item = client.player.getMainHandItem();
+            if (item.isEmpty()) return new Lesson.Cue("Pick an item from your custom hotbar", Key.INVENTORY);
+            if (item.is(Items.WIND_CHARGE)) return DuelKit.MACE.demo(60);
+            if (item.is(Items.MACE) && !motion.grounded()) return motion.fall() > 1.5 ? DuelKit.MACE.demo(1)
+                : new Lesson.Cue("Track the descent. Wait for the fall");
+            if (item.is(Items.END_CRYSTAL)) return state.duel().crystals() == 1 ? DuelKit.CRYSTAL.demo(1) : DuelKit.CRYSTAL.demo(40);
+            if (item.is(Items.OBSIDIAN)) return new Lesson.Cue("Place obsidian on the floor", Key.USE);
+            if (item.is(Items.SPLASH_POTION)) return DuelKit.NETHERITE.demo(1);
+            if (item.is(Items.GOLDEN_APPLE)) return new Lesson.Cue("Hold Use for the golden apple", Key.USE);
+            if (item.is(Items.BOW)) return DuelKit.BOW.demo(motion.hold() >= 20 ? 40 : 60);
+            if (item.is(Items.IRON_SPEAR) || item.is(Items.DIAMOND_SPEAR)) {
+                if (!motion.using()) return new Lesson.Cue("Jab at range; Use for a charge", Key.ATTACK);
+                return DuelKit.SPEAR.demo(motion.hold() >= 12 ? 40 : 60);
+            }
+        }
+        return kit.next(motion, client.player.getHealth() / 2, state.duel().crystals(), state.duel().shots(), supplies);
     }
 
     private Lesson.Motion motion(Minecraft client) {
@@ -286,6 +311,7 @@ final class AcademyHud {
             case SECOND -> options.keyHotbarSlots[1];
             case THIRD -> options.keyHotbarSlots[2];
             case FOURTH -> options.keyHotbarSlots[3];
+            case FIFTH -> options.keyHotbarSlots[4];
             case INVENTORY -> options.keyInventory;
             case ATTACK -> options.keyAttack;
             case USE -> options.keyUse;

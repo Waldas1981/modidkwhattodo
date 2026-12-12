@@ -11,6 +11,7 @@ import static io.github.waldas1981.pvpwarmup.Lesson.Key.*;
 import static org.junit.Assert.*;
 
 public class DuelTest {
+    private static final Supplies FULL = new Supplies(true, true, true);
     private static final Motion READY = new Motion(0, false, false, true, 0, 19, 85, 1, 0, 0);
 
     @Test public void eightKitsAndEveryArenaTierCanBeSelectedButNotInvalidScores() {
@@ -45,23 +46,26 @@ public class DuelTest {
     @Test public void livePromptsDistinguishDrawingChargingAndFalling() {
         var held = new Motion(0, true, false, true, 0, 19, 0, 1, 12, 0);
         var full = new Motion(0, true, false, true, 0, 19, 0, 1, 20, 0);
-        assertEquals(List.of(USE, FORWARD, SPRINT), SPEAR.next(held, 10, 0, 0).keys());
-        assertEquals(List.of(ATTACK), SPEAR.next(READY, 10, 0, 0).keys());
-        assertNotEquals(BOW.demo(40), BOW.next(held, 10, 0, 0));
-        assertEquals(BOW.demo(40), BOW.next(full, 10, 0, 0));
-        assertEquals(List.of(JUMP, USE), MACE.next(READY, 10, 0, 0).keys());
+        assertEquals(List.of(USE, FORWARD, SPRINT), SPEAR.next(held, 10, 0, 0, FULL).keys());
+        assertEquals(List.of(ATTACK), SPEAR.next(READY, 10, 0, 0, FULL).keys());
+        assertNotEquals(BOW.demo(40), BOW.next(held, 10, 0, 0, FULL));
+        assertEquals(BOW.demo(40), BOW.next(full, 10, 0, 0, FULL));
+        assertEquals(List.of(JUMP, USE), MACE.next(READY, 10, 0, 0, FULL).keys());
         var rise = new Motion(0, false, false, false, 0, 19, 70, 1, 0, 1);
         var fall = new Motion(1, false, false, false, 1.6, 19, 70, 1, 0, 1);
-        assertEquals(List.of(SECOND), MACE.next(rise, 10, 0, 0).keys());
-        assertEquals(List.of(ATTACK), MACE.next(fall, 10, 0, 0).keys());
+        assertEquals(List.of(SECOND), MACE.next(rise, 10, 0, 0, FULL).keys());
+        assertEquals(List.of(ATTACK), MACE.next(fall, 10, 0, 0, FULL).keys());
     }
 
     @Test public void healthAndItemUseAffectCoachingAndReview() {
-        assertEquals(List.of(FOURTH), DIAMOND.next(READY, 4, 0, 0).keys());
-        assertEquals(List.of(THIRD), NETHERITE.next(READY, 4, 0, 0).keys());
+        assertEquals(List.of(FOURTH), DIAMOND.next(READY, 4, 0, 0, FULL).keys());
+        assertEquals(List.of(THIRD), NETHERITE.next(READY, 4, 0, 0, FULL).keys());
         var crystal = new Motion(1, false, false, true, 0, 19, 75, 1, 0, 0);
-        assertEquals(List.of(USE), CRYSTAL.next(crystal, 10, 0, 0).keys());
-        assertEquals(List.of(ATTACK), CRYSTAL.next(crystal, 10, 1, 0).keys());
+        assertEquals(List.of(USE), CRYSTAL.next(crystal, 10, 0, 0, FULL).keys());
+        assertEquals(List.of(ATTACK), CRYSTAL.next(crystal, 10, 1, 0, FULL).keys());
+        assertEquals(List.of(USE), CRYSTAL.next(crystal, 10, 2, 0, FULL).keys());
+        assertEquals(List.of(FIFTH), NETHERITE.next(READY, 4, 0, 0, new Supplies(true, false, true)).keys());
+        assertEquals(List.of(ATTACK), DIAMOND.next(READY, 3, 0, 0, new Supplies(false, false, false)).keys());
         assertNotEquals(CRYSTAL.review(0, 0, 0, 0, 0), CRYSTAL.review(0, 0, 0, 1, 0));
         assertNotEquals(AXE.review(0, 0, 0, 0, 0), AXE.review(0, 10, 0, 0, 0));
         assertNotEquals(BOW.review(0, 0, 0, 0, 0), BOW.review(0, 0, 1, 0, 0));

@@ -51,7 +51,8 @@ scoreboard objectives add pwa_deaths deathCount
 scoreboard objectives add pwa_dealt minecraft.custom:minecraft.damage_dealt
 scoreboard objectives add pwa_taken minecraft.custom:minecraft.damage_taken
 scoreboard objectives add pwa_blocked minecraft.custom:minecraft.damage_blocked_by_shield
-scoreboard objectives add pwa_crystals minecraft.used:minecraft.end_crystal
+# Crystal phase: none used (0), one or more on the floor (1), all gone (2).
+scoreboard objectives add pwa_crystals dummy
 scoreboard objectives add pwa_shots minecraft.used:minecraft.bow
 scoreboard objectives add pwa_rank1 dummy
 scoreboard objectives add pwa_rank2 dummy

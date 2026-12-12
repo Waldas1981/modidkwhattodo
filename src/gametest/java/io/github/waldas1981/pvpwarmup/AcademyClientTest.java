@@ -3,6 +3,8 @@ package io.github.waldas1981.pvpwarmup;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.Items;
 
 /** All artificial input and command fixtures are confined to a disposable copy in the test mod. */
 record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext world) {
@@ -46,6 +48,16 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         skipPause();
         check(state().duel().hp() > 0, "Rook must have health");
         context.takeScreenshot("grove");
+        context.getInput().pressKey(o -> o.keyHotbarSlots[1]);
+        context.getInput().lookAt(new BlockPos(0, -35, 17));
+        context.waitTicks(4);
+        context.getInput().pressKey(o -> o.keyUse);
+        context.waitTicks(4);
+        check(state().duel().crystals() == 1, "Crystal placement did not reach the coach");
+        command("kill @e[type=minecraft:end_crystal]");
+        command("setblock 2 -34 18 minecraft:obsidian");
+        context.waitTicks(3);
+        check(state().duel().crystals() == 2, "Coach should move on when the crystal is gone");
         command("kill @e[tag=pwa_rival]");
         context.waitTicks(4);
         check(state().duel().wins() == 1 && state().duel().badges().get(3) == 2,
@@ -56,6 +68,9 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         command("tp @a -17.5 65 10.5");
         context.waitTicks(5);
         check(state().lane() == 6 && state().duel().kit() == 1 && state().duel().arena() == 3, "Vanilla duel pad");
+        check(world.getServer().computeOnServer(server -> server.overworld()
+            .getBlockState(new BlockPos(2, -34, 18)).isAir()), "Arena did not reset");
+        checkKit(1);
         skipPause();
         for (int i = 0; i < 20 && state().duel().taken() == 0; ++i) context.waitTicks(10);
         if (state().duel().taken() <= 0) {
@@ -73,6 +88,7 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
             command("execute as @a run trigger pwa_duel set " + kit);
             context.waitTicks(4);
             check(state().lane() == 6 && state().duel().kit() == kit, "Vanilla kit " + kit);
+            checkKit(kit);
             if (kit == 8) {
                 check(state().pause() == -1, "Freestyle must wait for the player");
                 command("tp @a 0.5 -34 18.5");
@@ -81,8 +97,38 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
             }
             skipPause();
             check(state().duel().hp() > 0, "Missing rival for kit " + kit);
+            if (kit == 6) {
+                context.getInput().pressKey(o -> o.keyHotbarSlots[0]);
+                context.waitTicks(3);
+                context.getInput().holdKeyFor(o -> o.keyUse, 23);
+                context.waitTicks(4);
+                check(state().duel().shots() == 1, "Bow release was not counted");
+            }
+            if (kit == 7) {
+                command("scoreboard players set @a pwa_clock 1799");
+                context.waitTicks(3);
+                check(state().duel().outcome() == 3 && state().duel().wins() == 1, "Expected a draw");
+                command("execute as @a run trigger pwa_again");
+                context.waitTicks(3);
+                check(state().duel().kit() == kit && state().pause() > 0 && state().duel().outcome() == 0,
+                    "Rematch should reset the clock and keep the kit");
+            }
             leave();
         }
+    }
+
+    private void checkKit(int id) {
+        var expected = switch (DuelKit.at(id)) {
+            case DIAMOND, FREESTYLE -> Items.DIAMOND_SWORD;
+            case SPEAR -> Items.IRON_SPEAR;
+            case MACE -> Items.WIND_CHARGE;
+            case CRYSTAL -> Items.OBSIDIAN;
+            case AXE -> Items.DIAMOND_AXE;
+            case BOW -> Items.BOW;
+            case NETHERITE -> Items.NETHERITE_SWORD;
+        };
+        check(context.computeOnClient(client -> client.player.getInventory().getItem(0).is(expected)),
+            "Missing first item in kit " + id);
     }
 
     private void jab() {

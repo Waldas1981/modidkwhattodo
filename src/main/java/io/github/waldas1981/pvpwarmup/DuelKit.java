@@ -14,7 +14,7 @@ enum DuelKit {
         new Cue("Hold to raise the shield", USE), new Cue("Release block. Tap once at full", ATTACK)),
     SPEAR("Spear", 0xffffb354, "Iron spear + sword  /  3 apples",
         new Cue("Select the spear", FIRST), new Cue("Wind up for 0.6 s", USE),
-        new Cue("Keep holding and sprint", USE, FORWARD, SPRINT), new Cue("Tap Attack for a separate jab", ATTACK)),
+        new Cue("Keep holding and sprint", USE, FORWARD, SPRINT), new Cue("Release Use. Tap for a separate jab", ATTACK)),
     MACE("Mace", 0xffc7a1ff, "32 wind charges + mace  /  3 apples",
         new Cue("Select charges. Look down", FIRST), new Cue("Jump and Use on the floor", JUMP, USE),
         new Cue("Select the mace on the rise", SECOND), new Cue("Tap as you fall into reach", ATTACK)),
@@ -54,11 +54,17 @@ enum DuelKit {
         return sequence.get(Math.clamp(80 - left, 0, 79) / 20);
     }
 
-    Cue next(Motion m, float hearts, int crystals, int shots) {
-        if (this != FREESTYLE && m.slot() == 3) return new Cue("Hold Use for the golden apple", USE);
-        if (this != FREESTYLE && this != NETHERITE && hearts <= 4) return new Cue("Low hearts. Check your apples", FOURTH);
-        if (this == NETHERITE && (m.slot() == 2 || m.slot() == 4)) return sequence.getLast();
-        if (this == NETHERITE && hearts <= 5) return sequence.get(2);
+    record Supplies(boolean apples, boolean splash, boolean spareSplash) {}
+
+    Cue next(Motion m, float hearts, int crystalPhase, int shots, Supplies supplies) {
+        if (this != FREESTYLE && m.slot() == 3 && supplies.apples()) return new Cue("Hold Use for the golden apple", USE);
+        if (this == NETHERITE) {
+            if ((m.slot() == 2 && supplies.splash()) || (m.slot() == 4 && supplies.spareSplash())) return sequence.getLast();
+            if (hearts <= 5 && supplies.splash()) return sequence.get(2);
+            if (hearts <= 5 && supplies.spareSplash()) return new Cue("Use the spare healing splash", FIFTH);
+        }
+        if (this != FREESTYLE && hearts <= 4 && supplies.apples()) return new Cue("Low hearts. Check your apples", FOURTH);
+        if (this != FREESTYLE && m.slot() > (this == CRYSTAL ? 2 : 1)) return sequence.getFirst();
         return switch (this) {
             case MACE -> {
                 if (!m.grounded()) {
@@ -71,11 +77,12 @@ enum DuelKit {
                 if (m.slot() == 1) yield melee(m);
                 if (m.slot() != 0) yield sequence.getFirst();
                 if (m.using()) yield m.hold() < 12 ? sequence.get(1) : sequence.get(2);
-                yield new Cue("Jab at 2-4.5 blocks; Use for charge", ATTACK);
+                yield m.strength() < 1 ? new Cue("Recover and keep your distance", LEFT, RIGHT)
+                    : new Cue("Jab at 2-4.5 blocks; Use for charge", ATTACK);
             }
             case CRYSTAL -> switch (m.slot()) {
                 case 0 -> new Cue("Place obsidian or use a dark pad", USE);
-                case 1 -> crystals == 0 ? sequence.get(2) : new Cue("Tap the crystal or switch to sword", ATTACK);
+                case 1 -> crystalPhase == 1 ? new Cue("Tap the crystal or switch to sword", ATTACK) : sequence.get(2);
                 case 2 -> melee(m);
                 default -> sequence.get(1);
             };

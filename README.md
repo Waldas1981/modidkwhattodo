@@ -1,56 +1,82 @@
-# PvP Warmup Academy — Java Edition 26.3
+# PvP Mastery — Minecraft Java Edition 26.3
 
-An offline training world and an optional Fabric coach. **You play every move.** The coach shows a short animated example, reads your current Controls bindings and gives you the next action. The world supplies the practice kit, runs the challenges and saves your times.
+Learn a kit, rehearse the controls, then fight **Rook** in a private arena. The Fabric coach shows your actual keybinds, explains the next move and tracks your progress in the Academy world. **You control every action.**
 
-## Install
+## Install and activate
 
-Use a separate Minecraft **26.3** installation and game directory for practice. The [Releases page](https://github.com/Waldas1981/modidkwhattodo/releases) hosts both downloads. Use the release **assets**, not GitHub's source-code links.
+**Fabric — one download**
 
-| File | Where to put it |
+1. Use Java 25 and [Fabric Loader](https://fabricmc.net/use/installer/) **0.20.1 or newer** for **Minecraft Java 26.3**. Use a separate game directory for practice.
+2. Download [pvp-mastery-mc26.3-3.0.0.jar](https://github.com/Waldas1981/modidkwhattodo/releases/download/v3.0.0/pvp-mastery-mc26.3-3.0.0.jar). Put the JAR **as-is** in that installation's `mods` folder. The world and required Fabric API modules are inside. Remove any older PvP Warmup JAR first; the mod ID is unchanged.
+3. Launch Fabric and click **PvP Mastery** in the top left of the title screen. Click **Install Academy** once. This copies the bundled world into `saves/PvP Mastery Academy` without overwriting an existing folder.
+4. Leave **Coach: ON** for feedback. Click it to hide the coaching panel; click **Activate coach** to bring it back. Pick a kit, cycle **Arena** and **Rival**, then click **Start duel**. **Open Academy** takes you to the lobby instead.
+
+In the Academy press **K** or use **Esc → PvP Mastery** to change kit, restart a fight or return to the lobby. Rebind **Open PvP Mastery** in **Options → Controls**. The switch changes the Fabric overlay, not the world's own chat, action bar or NPC. Its preference is stored in `config/pvp-mastery-coach.txt`.
+
+**Vanilla — optional world-only download**
+
+No Fabric? Extract [pvp-mastery-academy-mc26.3-3.0.0.zip](https://github.com/Waldas1981/modidkwhattodo/releases/download/v3.0.0/pvp-mastery-academy-mc26.3-3.0.0.zip) once under `saves`. Check for `saves/PvP Mastery Academy/level.dat`, then choose **Singleplayer → PvP Mastery Academy**. The same duels, drills and scorekeeping work in vanilla. Open chat and click an arena, a difficulty and a kit, or step onto a labelled side pad. Front gates start lessons. The Fabric menu, overlay and key rehearsals require the JAR.
+
+**Upgrading or troubleshooting:** Install a fresh v3 world, not the old Academy. Keep old worlds if you want to preserve their records. If the installer reports an existing folder, check that the ZIP wasn't extracted twice. Back up any save before moving it. A renamed Academy can still be opened via Singleplayer. Don't copy the data pack into another world: it manages the practice world's inventory, game modes, arena blocks and respawns. Use [release assets](https://github.com/Waldas1981/modidkwhattodo/releases/tag/v3.0.0), not GitHub's source archives or the Gradle wrapper.
+
+## From a first move to a match
+
+**Kit guide → Practise keys** works even before installing the world. Watch four highlighted steps. Enter the mapped keys or click in the guide area. `+` means hold the keys together; `/` means choose either. Release a block before attacking and release a drawn bow to shoot. The guide checks order, not aim or precise timing. A `Bind …` label means an action needs assigning in Controls.
+
+| Kit | Loadout and first focus |
 | --- | --- |
-| `pvp-warmup-academy-mc26.3-2.0.0.zip` | Extract **once** into `saves`. Check for `saves/PvP Warmup Academy/level.dat`. The world and its built-in data pack work without the JAR. |
-| `pvp-warmup-mc26.3-2.0.0.jar` | Put the JAR **as-is** in `mods` for [Fabric Loader](https://fabricmc.net/use/installer/) **0.20.1 or newer** on 26.3. Java 25; the Fabric API modules used by the mod are included. |
+| Diamond | Diamond sword, axe and shield. Practise blocking during recovery and attacking on a full meter. |
+| Spear | Iron spear and sword. Compare a tap for a jab with a held, sprinting charge. |
+| Mace | Wind charges in slot 1, mace in slot 2. Practise the airborne swap and wait for the fall. |
+| Crystal | Obsidian, End Crystals, sword and a totem. Try an empty dark tile. Resistance helps but crystals can still hurt you. |
+| Axe | Diamond axe, sword and shield. Switch between their different cooldowns. |
+| Bow | Bow, 64 arrows and iron sword. Draw, release and move between cover. |
+| Netherite | Netherite armour, sword and axe, totem and splash healing in slots 3 and 5. Practise switching back after healing. |
+| Freestyle | Open your inventory on gold. Arrange the supplied items, including spare gear, then step off gold to start. The arrangement lasts one match. |
 
-Launch **Singleplayer → PvP Warmup Academy**. No command blocks, cheats, external server or extra resource pack are needed. To start over, extract another fresh copy under a different folder name; don't overwrite a save you want to keep. Don't install the Academy data pack in other worlds. It manages the practice world's hotbar, mannequins and respawns.
+All kits start with three golden apples in slot 4. **Citadel** has wide sight lines, **Grove** has trees and **Forge** has low cover. The arena rebuilds from a clean template on each start. Crystal and Freestyle allow survival building in the sealed room; the other kits use Adventure mode.
 
-The JAR alone also works: **PvP Warmup** at the top left of the title screen opens the three mouse-and-timing warmups. The old [1.21.11 release](https://github.com/Waldas1981/modidkwhattodo/releases/tag/v1.0.0) is menu-only and isn't compatible with the Academy.
+Rook is a named Minecraft mob with its own hostile AI, **not** a human player or a bot controlling your character. Expect a skeleton archer in Bow, a vindicator in Axe and an equipped husk in the other kits. Rook doesn't mirror every move or use crystal combos. Rookie, Skilled and Master change speed and gear. On the two upper tiers Rook gets a short speed burst at low health.
 
-## First session
+- Watch the four-second demo, then play at the chime. A match lasts up to **90 seconds**. Defeating Rook wins, dying loses, and running out the clock draws.
+- Review the result and coaching tip. The save keeps wins, losses, streak, best streak and the highest tier beaten with each kit. Try the next tier after a win. Changing settings or restarting abandons the current attempt.
+- To replay, use **K → Start duel** or the **[Rematch]** chat link. To leave, use **K → Lobby** or **[Leave]**. The chat commands are `/trigger pwa_again` and `/trigger pwa_exit`.
 
-1. Walk onto a coloured pad. Watch the four steps, select the indicated slot, then start at the chime. The small animated diagram is an example, **not** a live target tracker. During a rep the keycaps light up when held. A `Bind …` label means that action needs assigning in **Options → Controls**.
-2. Get three clean reps. Wrong inputs don't earn points. The clock runs during missed attempts, not during the demo, automatic resets or results. A missed approach resets the kit; an idle attempt restarts after 16 seconds. **Hold Sneak for 1.5 seconds** to return, or use the chat links **[Restart]** / **[Lobby]** (`/trigger pwa_again` / `/trigger pwa_exit`).
-3. Try each lesson once, then repeat the one recommended in the lobby. The coach picks unplayed lanes first, then the largest gap to the gold time relative to that lane's target. Try the yellow circuit when you're ready. These are practice goals, not a guarantee about multiplayer performance.
+## Technique lessons
+
+Walk onto a front pad. Watch the demo before the chime, then earn three clean reps. The little animated diagram is an example, not a live target tracker. During your turn the keycaps light up when held. Misses cost time; demos, automatic resets and results don't. A missed approach resets the kit, and an idle attempt resets after 16 seconds. In these lessons, **hold Sneak for 1.5 seconds** to leave.
 
 | Pad | Lesson | What counts | Gold for 3 |
 | --- | --- | --- | ---: |
-| 1 · Lime | Tempo | Track the shifting mannequin and wait for the iron sword meter to refill. Only strong hits (at least 5.5 damage) score. The target speeds up each rep. | 4.50 s |
-| 2 · Blue | Spear jab | Tap **Attack** with the iron spear from the blue band. Keep Minecraft's 2–4.5 block range in mind. A held charge doesn't count. | 5.50 s |
-| 3 · Orange | Spear charge | Hold **Use** through the wind-up, then sprint along the runway. The game must register a spear hit, held use and at least two blocks sprinted. | 10.00 s |
-| 4 · Purple | Mace drop | Walk off the platform. Land a Minecraft mace smash while falling, not an ordinary grounded hit. Fall damage is disabled here. | 7.00 s |
-| 5 · Pink | Wind swap | Use a wind charge at the launch tile, swap to your second hotbar slot in the air, then land a mace smash. Both actions are required in the same attempt. | 10.00 s |
-| 6 · Yellow | Circuit | Finish all five sets in order. Restart resets the **whole** circuit. | 15 reps |
+| 1 · Lime | Tempo | Track the moving mannequin. Only strong iron sword hits (at least 5.5 damage) score. It speeds up each rep. | 4.50 s |
+| 2 · Blue | Spear jab | Tap Attack from the blue band. Keep the iron spear's 2–4.5 block range in mind. A held charge doesn't count. | 5.50 s |
+| 3 · Orange | Spear charge | Hold Use through the wind-up and sprint along the runway. The game must register a spear hit, held use and at least two blocks sprinted. | 10.00 s |
+| 4 · Purple | Mace drop | Walk off the platform. Land a mace smash while falling, not an ordinary grounded hit. Fall damage is disabled. | 7.00 s |
+| 5 · Pink | Wind swap | Use a wind charge at the launch tile, swap to the mace in the air and land a smash in the same attempt. | 10.00 s |
+| 6 · Yellow | Circuit | Finish all five sets in order. Restart resets the whole circuit. | 15 reps |
 
-Personal bests live in the save, in game ticks (20 ticks per second at normal speed). The HUD awards gold at the target time, silver up to 1.5× that time and bronze for finishing. It shows the last correction or the slowest rep after each set. For a short warmup, play a set slowly, fix the most common mistake, then repeat for time.
+Times are stored in game ticks (20 per second at normal speed). Earn gold at the target time, silver up to 1.5× that time and bronze for finishing. Review the last correction or slowest rep. The lobby recommends unplayed lessons first, then the largest proportional gap to gold, then the circuit.
 
-### Title-screen drills
+### Aim drills
 
-Each drill has a three-second countdown and a 20-second round. Use your **Attack** binding with the pointer (left click if unbound); **Esc** cancels. Flick changes target after every hit, Strafe moves it continuously, and Tempo has 32 beats spaced 625 ms apart with a ±75 ms window. Results include accuracy, longest streak, average hit time or beat offset, and a practice tip. These 2D drills don't simulate world sensitivity or server latency. Their scores last for one round.
+**PvP Mastery → Aim drills** on the title screen offers three 20-second rounds with a three-second countdown. Use your Attack binding with the pointer (left click if unbound); Esc cancels. Flick changes targets on a hit, Strafe moves the target, and Tempo has 32 beats 625 ms apart with a ±75 ms window. Results include accuracy, best streak and average hit time or beat offset. These are 2D exercises, not simulations of in-world sensitivity or latency. Their scores last one round.
 
-## Multiplayer and privacy
+## Scope and privacy
 
-**Use a clean, unmodded installation on servers. No mod is guaranteed ban-proof.** Check the server's rules. The coach requires the Academy seal and scores, a private integrated server and a single player. It is inactive in other worlds, on remote servers and when opened to LAN. The mod doesn't press keys, steer, select items, send gameplay packets or run a background service. GitHub hosts the downloads; the game runs on your computer.
+The coach checks for the Academy's seal and scores, a private integrated server and one player. It is inactive in ordinary worlds, on remote servers and when opened to LAN. The menu requests a lesson lobby or NPC match using the Academy's own selection scores. The mod doesn't aim, click, steer, select items or fight on your behalf. Use a clean installation on servers and check their rules. No mod can guarantee a ban-free experience.
 
 ## Build and test
 
-Use JDK 25 and the Gradle wrapper (`gradlew.bat` on Windows). The first run downloads Minecraft and Fabric dependencies.
+Use JDK 25 and the Gradle wrapper (`gradlew.bat` on Windows). The first build downloads Minecraft and Fabric dependencies. Game tests need a working Vulkan client; CI uses Mesa on Linux.
 
 ```sh
-./gradlew build       # Unit tests and installable JAR in build/libs/
-./gradlew academyZip  # Client GameTest, world export and ZIP in build/world/
-./gradlew runClient   # Interactive development client
-./gradlew testVanillaWorld testInstalledMod  # Clean-install launch tests
+./gradlew build        # Unit tests and base mod (no world) in build/libs/
+./gradlew academyZip   # Client GameTest, export and standalone ZIP in build/world/
+./gradlew masteryJar   # Full one-download JAR in build/release/
+./gradlew runClient    # Interactive development client
+./gradlew testVanillaWorld testInstalledMod  # Production launch checks
 ```
 
-`academy/` contains the vanilla 26.3 data pack. Only the test source set builds the arena in a disposable superflat world. The exporter keeps world settings and terrain, removes player state, adds the pack and opens a **copy** of the export for tests. The generator and automated inputs do not ship in the mod. Two more launches open the ZIP in stock Minecraft and with the packaged JAR plus a tiny test-only observer, without a separate Fabric API installation.
+`academy/` is the vanilla 26.3 data pack. Test code builds a disposable flat world, strips player state and exports terrain, settings and the pack. It opens a copy for input, lesson, scoring and NPC checks. Neither the generator nor the scripted inputs ship in the mod. Production checks open the standalone ZIP in stock Minecraft and exercise **Install Academy → Start duel** in a fresh Fabric instance with only the bundled JAR and a test observer.
 
-[GitHub Actions](https://github.com/Waldas1981/modidkwhattodo/actions) builds and tests on pushes and pull requests. A matching `v*` tag publishes the two assets and SHA-256 checksums to GitHub Releases. Release downloads don't expire with the temporary Actions artifacts.
+[GitHub Actions](https://github.com/Waldas1981/modidkwhattodo/actions) tests pushes and pull requests. A matching `v*` tag publishes the tested JAR, ZIP and SHA-256 files. Earlier releases: [v2 Academy](https://github.com/Waldas1981/modidkwhattodo/releases/tag/v2.0.0) · [1.21.11 menu drills](https://github.com/Waldas1981/modidkwhattodo/releases/tag/v1.0.0).
