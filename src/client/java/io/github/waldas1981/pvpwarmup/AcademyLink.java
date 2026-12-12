@@ -39,7 +39,10 @@ record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int 
         owner.execute(() -> {
             var live = read(owner);
             if (live == null || !live.player.equals(player)) return;
-            var scores = new Scores(owner.getScoreboard(), owner.getPlayerList().getPlayers().getFirst());
+            var human = owner.getPlayerList().getPlayers().stream()
+                .filter(candidate -> !candidate.entityTags().contains("pwa_bot")).findFirst();
+            if (human.isEmpty()) return;
+            var scores = new Scores(owner.getScoreboard(), human.get());
             if (choice.kit() == 0) {
                 scores.set("exit", 1);
             } else {
@@ -54,7 +57,9 @@ record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int 
         if (!(server instanceof IntegratedServer local) || local.isPublished()) {
             return null;
         }
-        var players = local.getPlayerList().getPlayers();
+        // The AI opponent is a real second player; the link only ever tracks the human.
+        var players = local.getPlayerList().getPlayers().stream()
+            .filter(candidate -> !candidate.entityTags().contains("pwa_bot")).toList();
         var board = local.getScoreboard();
         if (players.size() != 1 || board.getObjective("pwa_duel") == null) {
             return null;
