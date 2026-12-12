@@ -27,11 +27,11 @@ public final class WarmupClientTest implements FabricClientGameTest {
         var time = new AtomicLong();
         context.runOnClient(client -> {
             var label = Component.translatable("pvpwarmup.title");
-            long count = Screens.getButtons(client.screen).stream().filter(b -> b.getMessage().equals(label)).count();
+            long count = Screens.getWidgets(client.gui.screen()).stream().filter(b -> b.getMessage().equals(label)).count();
             if (count != 1) {
                 throw new AssertionError("Expected one title button, found " + count);
             }
-            client.setScreen(new WarmupScreen((TitleScreen) client.screen, time::get));
+            client.gui.setScreen(new WarmupScreen((TitleScreen) client.gui.screen(), time::get));
         });
         for (String mode : List.of("flick", "strafe", "tempo")) {
             context.clickScreenButton("pvpwarmup." + mode);

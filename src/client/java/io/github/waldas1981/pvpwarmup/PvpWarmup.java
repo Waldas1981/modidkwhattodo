@@ -16,14 +16,14 @@ public final class PvpWarmup implements ClientModInitializer {
                 return;
             }
 
-            var buttons = Screens.getButtons(title);
+            var buttons = Screens.getWidgets(title);
             var label = Component.translatable("pvpwarmup.title");
             if (buttons.stream().anyMatch(button -> label.equals(button.getMessage()))) {
                 return; // Some title screens keep their widgets when resized.
             }
             buttons.add(Button.builder(label, button -> {
-                if (client.screen == title && client.level == null && client.getConnection() == null) {
-                    client.setScreen(new WarmupScreen(title, () -> System.nanoTime() / 1_000_000));
+                if (client.gui.screen() == title && client.level == null && client.getConnection() == null) {
+                    client.gui.setScreen(new WarmupScreen(title, () -> System.nanoTime() / 1_000_000));
                 }
             }).bounds(6, 6, 86, 20)
                 .tooltip(Tooltip.create(Component.translatable("pvpwarmup.tooltip")))

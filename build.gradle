@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap' version '1.14.10'
+    id 'net.fabricmc.fabric-loom' version '1.19.7'
 }
 
 group = 'io.github.waldas1981'
@@ -22,13 +22,15 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-    // Only the two client menu dependencies travel with the installed mod.
+    // Embed the screen and HUD APIs and their dependencies, not the full development API.
     include fabricApi.module('fabric-api-base', project.fabric_api_version)
     include fabricApi.module('fabric-screen-api-v1', project.fabric_api_version)
+    include fabricApi.module('fabric-rendering-v1', project.fabric_api_version)
+    include fabricApi.module('fabric-lifecycle-events-v1', project.fabric_api_version)
+    include fabricApi.module('fabric-transitive-access-wideners-v1', project.fabric_api_version)
 
     testImplementation 'junit:junit:4.13.2'
 }
@@ -40,7 +42,7 @@ fabricApi.configureTests {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
 processResources {
@@ -48,5 +50,14 @@ processResources {
     inputs.properties(properties)
     filesMatching('fabric.mod.json') {
         expand(properties)
+    }
+}
+
+// Keep the automated client usable on the software renderer on headless Linux runners.
+tasks.named('runClientGameTest') {
+    doFirst {
+        def options = file('build/run/clientGameTest/options.txt')
+        options.parentFile.mkdirs()
+        options.text = 'version:5023\npreferredGraphicsBackend:"opengl"\n'
     }
 }

@@ -3,7 +3,7 @@
   "id": "pvpwarmup",
   "version": "${version}",
   "name": "PvP Warmup",
-  "description": "Offline aim and timing drills on the title screen. No in-world features.",
+  "description": "Aim and timing drills plus a keybind-aware coach for the single-player PvP Warmup Academy.",
   "environment": "client",
   "icon": "assets/pvpwarmup/icon.png",
   "entrypoints": {
@@ -12,7 +12,9 @@
   "depends": {
     "fabricloader": ">=${loader}",
     "minecraft": "${minecraft}",
-    "java": ">=21",
-    "fabric-screen-api-v1": "*"
+    "java": ">=25",
+    "fabric-screen-api-v1": "*",
+    "fabric-rendering-v1": "*",
+    "fabric-lifecycle-events-v1": "*"
   }
 }
