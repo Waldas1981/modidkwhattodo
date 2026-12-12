@@ -133,6 +133,11 @@ public final class BotManager {
         float yaw = (float) (Math.toDegrees(Math.atan2(human.getZ() - z, human.getX() - x)) - 90.0);
         bot.snapTo(x, -34.0, z, yaw, 4.0f);
         server.getPlayerList().placeNewPlayer(new BotConnection(), bot, cookie);
+        // placeNewPlayer arms a 60-tick client-load timer; ServerPlayer treats an
+        // unloaded client as invulnerable (isInvulnerableTo), and the fake
+        // connection can never send ServerboundPlayerLoadedPacket. Drain it so
+        // the rival takes damage from the first swing.
+        for (int i = 0; i < 61; i++) bot.connection.tickClientLoadTimeout();
         bot.addTag(RIVAL_TAG);
         bot.addTag(BOT_TAG);
         bot.setGameMode(GameType.SURVIVAL);
