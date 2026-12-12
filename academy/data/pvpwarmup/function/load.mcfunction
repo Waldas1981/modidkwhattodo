@@ -62,3 +62,10 @@ scoreboard objectives add pwa_rank5 dummy
 scoreboard objectives add pwa_rank6 dummy
 scoreboard objectives add pwa_rank7 dummy
 scoreboard objectives add pwa_rank8 dummy
+
+# The installed mod reasserts #mod every tick; a world opened without the mod falls back to mob rivals.
+scoreboard players set #mod pwa_lane 0
+gamerule keepInventory true
+scoreboard objectives add pwa_spawn dummy
+scoreboard objectives add pwa_diff dummy
+scoreboard objectives add pwa_pers dummy

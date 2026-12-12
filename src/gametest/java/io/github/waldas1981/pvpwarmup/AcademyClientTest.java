@@ -47,6 +47,17 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
             "Chosen kit, arena and difficulty must reach the world");
         skipPause();
         check(state().duel().hp() > 0, "Rook must have health");
+        check(world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().stream()
+                .anyMatch(p -> p.getScoreboardTags().contains("pwa_rival")
+                    && p.getDisplayName().getString().equals("Rook"))),
+            "Rook must be a real AI player, not a mob");
+        var spawn = world.getServer().computeOnServer(server -> {
+            for (var player : server.getPlayerList().getPlayers()) {
+                if (player.getScoreboardTags().contains("pwa_rival")) return new double[]{player.getX(), player.getZ()};
+            }
+            return null;
+        });
+        check(spawn != null, "Missing Rook position");
         context.takeScreenshot("grove");
         context.getInput().pressKey(o -> o.keyHotbarSlots[1]);
         context.getInput().lookAt(new BlockPos(0, -35, 17));
@@ -58,14 +69,23 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         command("setblock 2 -34 18 minecraft:obsidian");
         context.waitTicks(3);
         check(state().duel().crystals() == 2, "Coach should move on when the crystal is gone");
+        context.waitTicks(20);
+        check(world.getServer().computeOnServer(server -> {
+            for (var player : server.getPlayerList().getPlayers()) {
+                if (player.getScoreboardTags().contains("pwa_rival")) {
+                    return Math.hypot(player.getX() - spawn[0], player.getZ() - spawn[1]) > 1.0;
+                }
+            }
+            return false;
+        }), "Rook must close distance on the player");
         command("kill @e[tag=pwa_rival]");
         context.waitTicks(4);
         check(state().duel().wins() == 1 && state().duel().badges().get(3) == 2,
             "Win and crystal badge did not persist");
         leave();
-        command("execute as @a run trigger pwa_map set 3");
-        command("execute as @a run trigger pwa_tier set 1");
-        command("tp @a -17.5 65 10.5");
+        command("execute as @a[tag=!pwa_bot] run trigger pwa_map set 3");
+        command("execute as @a[tag=!pwa_bot] run trigger pwa_tier set 1");
+        command("tp @a[tag=!pwa_bot] -17.5 65 10.5");
         context.waitTicks(5);
         check(state().lane() == 6 && state().duel().kit() == 1 && state().duel().arena() == 3, "Vanilla duel pad");
         check(world.getServer().computeOnServer(server -> server.overworld()
@@ -75,17 +95,17 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         for (int i = 0; i < 20 && state().duel().taken() == 0; ++i) context.waitTicks(10);
         if (state().duel().taken() <= 0) {
             command("data get entity @e[tag=pwa_rival,limit=1] Pos");
-            command("data get entity @p Pos");
-            command("data get entity @p Health");
+            command("data get entity @a[tag=!pwa_bot,limit=1] Pos");
+            command("data get entity @a[tag=!pwa_bot,limit=1] Health");
             throw new AssertionError("Rook did not reach and hurt the player: " + state());
         }
         context.takeScreenshot("rook");
-        command("kill @p");
+        command("kill @a[tag=!pwa_bot]");
         context.waitTicks(8);
         check(state().duel().losses() == 1 && state().duel().streak() == 0, "Loss was not recorded");
         leave();
         for (int kit = 2; kit <= 8; kit++) {
-            command("execute as @a run trigger pwa_duel set " + kit);
+            command("execute as @a[tag=!pwa_bot] run trigger pwa_duel set " + kit);
             context.waitTicks(4);
             check(state().lane() == 6 && state().duel().kit() == kit, "Vanilla kit " + kit);
             checkKit(kit);
@@ -105,10 +125,10 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
                 check(state().duel().shots() == 1, "Bow release was not counted");
             }
             if (kit == 7) {
-                command("scoreboard players set @a pwa_clock 1799");
+                command("scoreboard players set @a[tag=!pwa_bot] pwa_clock 1799");
                 context.waitTicks(3);
                 check(state().duel().outcome() == 3 && state().duel().wins() == 1, "Expected a draw");
-                command("execute as @a run trigger pwa_again");
+                command("execute as @a[tag=!pwa_bot] run trigger pwa_again");
                 context.waitTicks(3);
                 check(state().duel().kit() == kit && state().pause() > 0 && state().duel().outcome() == 0,
                     "Rematch should reset the clock and keep the kit");
@@ -139,7 +159,7 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         context.getInput().pressKey(o -> o.keyAttack);
         context.waitTicks(3);
         check(state().hits() == 1, "A live spear jab did not count");
-        command("execute as @a run trigger pwa_again");
+        command("execute as @a[tag=!pwa_bot] run trigger pwa_again");
         context.waitTicks(3);
         check(state().lane() == 2 && state().pause() > 0 && state().hits() == 0, "Restart failed");
         leave();
@@ -209,8 +229,8 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
             check(state().circuit() && state().lane() == lane, "Expected circuit lane " + lane);
             if (state().pause() > 0) skipPause();
             int previous = state().total();
-            command("scoreboard players set @a pwa_hits 2");
-            command("execute as @a at @s run function pvpwarmup:round/point");
+            command("scoreboard players set @a[tag=!pwa_bot] pwa_hits 2");
+            command("execute as @a[tag=!pwa_bot] at @s run function pvpwarmup:round/point");
             context.waitTicks(2);
             check(state().hits() == 3 && state().best().get(lane - 1) > 0, "Missing new personal best");
             check(state().total() > previous, "Circuit total did not increase");
@@ -224,24 +244,24 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
     }
 
     private void enter(int pad) {
-        command("tp @a " + (6 * pad - 20.5) + " 65 5.5");
+        command("tp @a[tag=!pwa_bot] " + (6 * pad - 20.5) + " 65 5.5");
         context.waitTicks(5);
         check(state().lane() == (pad == 6 ? 1 : pad) && state().pause() > 0, "Bad pad " + pad);
     }
 
     private void leave() {
-        command("execute as @a run trigger pwa_exit");
+        command("execute as @a[tag=!pwa_bot] run trigger pwa_exit");
         context.waitTicks(3);
         check(state().lane() == 0, "Return failed");
     }
 
     private void skipPause() {
-        command("scoreboard players set @a pwa_pause 1");
+        command("scoreboard players set @a[tag=!pwa_bot] pwa_pause 1");
         context.waitTicks(4);
     }
 
     private void damage(String type, int amount) {
-        command("damage @e[tag=pwa_dummy,limit=1] " + amount + " minecraft:" + type + " by @p");
+        command("damage @e[tag=pwa_dummy,limit=1] " + amount + " minecraft:" + type + " by @p[tag=!pwa_bot]");
         context.waitTicks(2);
     }
 

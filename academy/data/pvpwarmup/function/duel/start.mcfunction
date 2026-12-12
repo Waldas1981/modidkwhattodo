@@ -16,6 +16,7 @@ scoreboard players set @s pwa_clock 0
 scoreboard players set @s pwa_result 0
 scoreboard players set @s pwa_refresh 0
 scoreboard players set @s pwa_npc 0
+scoreboard players set @s pwa_spawn 0
 scoreboard players set @s pwa_rush 0
 scoreboard players set @s pwa_deaths 0
 scoreboard players set @s pwa_dealt 0

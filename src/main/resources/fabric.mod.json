@@ -3,10 +3,13 @@
   "id": "pvpwarmup",
   "version": "${version}",
   "name": "PvP Mastery",
-  "description": "A private PvP Mastery coach with selectable kits, NPC arenas, step-by-step lessons and keybind-aware feedback.",
+  "description": "A private PvP Mastery coach with AI player opponents, selectable kits, NPC arenas, step-by-step lessons and keybind-aware feedback.",
   "environment": "client",
   "icon": "assets/pvpwarmup/icon.png",
   "entrypoints": {
+    "main": [
+      "io.github.waldas1981.pvpwarmup.Bots"
+    ],
     "client": [
       "io.github.waldas1981.pvpwarmup.PvpMastery"
     ]
