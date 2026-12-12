@@ -17,7 +17,7 @@ import net.minecraft.world.scores.Scoreboard;
 record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int clock, int lap,
                    int pause, int tip, int review, int slowest, int hold, int wind,
                    boolean circuit, int total, int record,
-                   List<Integer> best) {
+                   List<Integer> best, DuelState duel) {
     private static final BlockPos SEAL = new BlockPos(0, 63, 16);
     private static volatile AcademyLink snapshot;
 
@@ -33,13 +33,30 @@ record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int 
             && client.player.getUUID().equals(data.player) ? data : null;
     }
 
+    // A menu click only sets the same selection scores as the vanilla lobby controls.
+    // Repeat all checks on the server thread in case the user left or published to LAN.
+    void select(DuelState.Selection choice) {
+        owner.execute(() -> {
+            var live = read(owner);
+            if (live == null || !live.player.equals(player)) return;
+            var scores = new Scores(owner.getScoreboard(), owner.getPlayerList().getPlayers().getFirst());
+            if (choice.kit() == 0) {
+                scores.set("exit", 1);
+            } else {
+                scores.set("map", choice.arena());
+                scores.set("tier", choice.tier());
+                scores.set("duel", choice.kit());
+            }
+        });
+    }
+
     private static AcademyLink read(MinecraftServer server) {
         if (!(server instanceof IntegratedServer local) || local.isPublished()) {
             return null;
         }
         var players = local.getPlayerList().getPlayers();
         var board = local.getScoreboard();
-        if (players.size() != 1 || board.getObjective("pwa_lane") == null) {
+        if (players.size() != 1 || board.getObjective("pwa_duel") == null) {
             return null;
         }
         var player = players.getFirst();
@@ -51,17 +68,30 @@ record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int 
         }
         var scores = new Scores(board, player);
         int lane = scores.get("lane");
-        if (lane < 0 || lane > 5) {
+        if (lane < 0 || lane > 6) {
             return null;
         }
         return new AcademyLink(local, player.getUUID(), lane, scores.get("hits"), scores.get("clock"),
             scores.get("lap"), scores.get("pause"), scores.get("tip"), scores.get("review"), scores.get("slowest"),
             scores.get("hold"), scores.get("wind"),
             scores.get("session") == 1, scores.get("total"), scores.get("record"),
-            List.of(scores.get("pb1"), scores.get("pb2"), scores.get("pb3"), scores.get("pb4"), scores.get("pb5")));
+            List.of(scores.get("pb1"), scores.get("pb2"), scores.get("pb3"), scores.get("pb4"), scores.get("pb5")),
+            scores.duel());
     }
 
     private record Scores(Scoreboard board, ServerPlayer player) {
+        DuelState duel() {
+            return new DuelState(get("kit"), get("map"), get("tier"), get("result"), get("npc"),
+                get("dealt"), get("taken"), get("blocked"), get("crystals"), get("shots"), get("wins"),
+                get("losses"), get("streak"), get("high"), List.of(get("rank1"), get("rank2"), get("rank3"),
+                    get("rank4"), get("rank5"), get("rank6"), get("rank7"), get("rank8")));
+        }
+
+        void set(String name, int value) {
+            var objective = board.getObjective("pwa_" + name);
+            if (objective != null) board.getOrCreatePlayerScore(player, objective).set(value);
+        }
+
         int get(String name) {
             var objective = board.getObjective("pwa_" + name);
             var value = objective == null ? null : board.getPlayerScoreInfo(player, objective);

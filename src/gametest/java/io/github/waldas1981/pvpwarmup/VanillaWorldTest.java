@@ -23,7 +23,7 @@ public final class VanillaWorldTest {
         var monitor = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform().daemon().factory());
         monitor.scheduleWithFixedDelay(() -> {
             // Don't initialise Minecraft classes on the watcher thread during bootstrap.
-            if (!Files.isRegularFile(Path.of("saves/PvP Warmup Academy/session.lock"))) return;
+            if (!Files.isRegularFile(Path.of("saves/PvP Mastery Academy/session.lock"))) return;
             var client = Minecraft.getInstance();
             if (client != null) client.execute(() -> {
                 if (ready.test(client)) checkLobby(client);

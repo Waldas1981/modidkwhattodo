@@ -2,12 +2,14 @@
   "schemaVersion": 1,
   "id": "pvpwarmup",
   "version": "${version}",
-  "name": "PvP Warmup",
-  "description": "Aim and timing drills plus a keybind-aware coach for the single-player PvP Warmup Academy.",
+  "name": "PvP Mastery",
+  "description": "A private PvP Mastery coach with selectable kits, NPC arenas, step-by-step lessons and keybind-aware feedback.",
   "environment": "client",
   "icon": "assets/pvpwarmup/icon.png",
   "entrypoints": {
-    "client": ["io.github.waldas1981.pvpwarmup.PvpWarmup"]
+    "client": [
+      "io.github.waldas1981.pvpwarmup.PvpMastery"
+    ]
   },
   "depends": {
     "fabricloader": ">=${loader}",
@@ -15,6 +17,7 @@
     "java": ">=25",
     "fabric-screen-api-v1": "*",
     "fabric-rendering-v1": "*",
-    "fabric-lifecycle-events-v1": "*"
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-key-mapping-api-v1": "*"
   }
 }

@@ -1,4 +1,4 @@
-name: PvP Warmup
+name: PvP Mastery
 
 on: [push, pull_request, workflow_dispatch]
 
@@ -52,35 +52,35 @@ jobs:
       - name: Check the installable JAR
         run: |
           cd build/libs
-          jar=(pvp-warmup-*.jar)
+          jar=(pvp-mastery-*.jar)
           test "${#jar[@]}" = 1
-          unzip -p "$jar" fabric.mod.json | jq -e '.environment == "client" and (.jars | length == 5)'
-          unzip -Z1 "$jar" | grep -q '/PvpWarmup.class$'
+          unzip -p "$jar" fabric.mod.json | jq -e '.environment == "client" and (.jars | length == 6)'
+          unzip -Z1 "$jar" | grep -q '/PvpMastery.class$'
           unzip -Z1 "$jar" | grep -q '/AcademyHud.class$'
           if unzip -Z1 "$jar" | grep -Eq '(Test|AcademyArena|AcademyWorld).class$'; then exit 1; fi
           unzip -tq "$jar"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           archive: false
-          path: build/libs/pvp-warmup-*.jar
+          path: build/libs/pvp-mastery-*.jar
           if-no-files-found: error
       - name: Check the standalone save ZIP
         run: |
           cd build/world
-          world=(pvp-warmup-academy-*.zip)
+          world=(pvp-mastery-academy-*.zip)
           test "${#world[@]}" = 1
           unzip -tq "$world"
           unzip -Z1 "$world" > contents
-          grep -Fx 'PvP Warmup Academy/level.dat' contents
-          grep -Fx 'PvP Warmup Academy/datapacks/pvpwarmup/pack.mcmeta' contents
-          grep -Fx 'PvP Warmup Academy/data/minecraft/game_rules.dat' contents
-          grep -Fx 'PvP Warmup Academy/data/minecraft/world_gen_settings.dat' contents
+          grep -Fx 'PvP Mastery Academy/level.dat' contents
+          grep -Fx 'PvP Mastery Academy/datapacks/pvpwarmup/pack.mcmeta' contents
+          grep -Fx 'PvP Mastery Academy/data/minecraft/game_rules.dat' contents
+          grep -Fx 'PvP Mastery Academy/data/minecraft/world_gen_settings.dat' contents
           grep -F '/region/' contents | grep -F '.mca'
           if grep -E '/(players?|playerdata|stats|advancements|fabric)/|session.lock|scoreboard.dat|level.dat_old|\.jar$' contents; then exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           archive: false
-          path: build/world/pvp-warmup-academy-*.zip
+          path: build/world/pvp-mastery-academy-*.zip
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
@@ -98,7 +98,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: pvp-warmup-*
+          pattern: pvp-mastery-*
           merge-multiple: true
           skip-decompress: true
       - name: Publish a lasting download on GitHub Releases
@@ -106,8 +106,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          test -s pvp-warmup-mc26.3-"${GITHUB_REF_NAME#v}".jar
-          test -s pvp-warmup-academy-mc26.3-"${GITHUB_REF_NAME#v}".zip
+          test -s pvp-mastery-mc26.3-"${GITHUB_REF_NAME#v}".jar
+          test -s pvp-mastery-academy-mc26.3-"${GITHUB_REF_NAME#v}".zip
           for file in *.jar *.zip; do sha256sum "$file" > "$file.sha256"; done
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" *.jar *.zip *.sha256

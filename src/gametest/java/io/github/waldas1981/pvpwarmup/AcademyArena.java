@@ -40,6 +40,11 @@ final class AcademyArena {
             lane(10 * i - 20, COLORS[i]);
         }
         hub();
+        // Untouched room templates, vertically stacked inside the hub's loaded chunks.
+        // Each match copies just one into the sealed play area at Y=-36.
+        room(38, "smooth_quartz", "dark_prismarine", "quartz_pillar", LIGHT);
+        room(14, "moss_block", "warped_planks", "cherry_log", "verdant_froglight");
+        room(-10, "polished_deepslate", "red_nether_bricks", "polished_basalt", "shroomlight");
         // These two concealed blocks identify the save to the data pack and client.
         block(0, 63, 16, "lodestone");
         block(1, 63, 16, "chiseled_tuff_bricks");
@@ -50,7 +55,7 @@ final class AcademyArena {
         command("setworldspawn 0 65 21 180 6");
         command("time set 1000");
         for (String rule : new String[] {"fall_damage", "show_advancement_messages", "mob_drops", "spawn_phantoms",
-                "spawn_wandering_traders", "send_command_feedback", "mob_griefing", "pvp"}) {
+                "block_drops", "spawn_wandering_traders", "send_command_feedback", "mob_griefing", "pvp"}) {
             command("gamerule " + rule + " false");
         }
         command("gamerule keep_inventory true");
@@ -132,6 +137,14 @@ final class AcademyArena {
                 block(x, 69, z, "verdant_froglight");
             }
         }
+        String[] pad = {"diamond_block", "waxed_copper_block", "iron_block", "amethyst_block",
+            "emerald_block", "target", "netherite_block", "gold_block"};
+        for (int i = 0; i < pad.length; ++i) {
+            int x = i < 4 ? -18 : 18;
+            int z = 10 + 4 * (i % 4);
+            fill(x - 1, 64, z - 1, x + 1, 64, z + 1, pad[i]);
+            block(x > 0 ? 16 : -16, 64, z, LIGHT);
+        }
         // Inlaid compass at the spawn; the tip points to the portals.
         for (int i = 0; i < 5; i++) {
             int dx = Math.min(i, 4 - i);
@@ -139,6 +152,60 @@ final class AcademyArena {
             block(-dx, 64, 19 + i, "waxed_oxidized_cut_copper");
         }
         block(0, 64, 21, LIGHT);
+    }
+
+    private void room(int y, String floor, String trim, String column, String light) {
+        fill(-13, y, -2, 13, y, 24, "bedrock");
+        fill(-13, y + 22, -2, 13, y + 22, 24, "bedrock");
+        for (int x : new int[] {-13, 13}) fill(x, y, -2, x, y + 22, 24, "bedrock");
+        for (int z : new int[] {-2, 24}) fill(-13, y, z, 13, y + 22, z, "bedrock");
+        fill(-12, y + 1, -1, 12, y + 1, 23, floor);
+        fill(-12, y + 21, -1, 12, y + 21, 23, trim);
+        for (int i = -12; i <= 12; i += 4) {
+            fill(i, y + 21, 0, i, y + 21, 22, light);
+            for (int side : new int[] {-1, 1}) {
+                int x = 12 * side;
+                int z = 11 + x;
+                fill(x, y + 2, i + 11, x, y + 20, i + 11, column);
+                fill(i, y + 2, z, i, y + 20, z, column);
+                fill(x, y + 4, i + 11, x, y + 7, i + 11, light);
+                fill(i, y + 4, z, i, y + 7, z, light);
+                block(i, y + 1, 11 + side * 10, light);
+            }
+        }
+        for (int side : new int[] {-1, 1}) {
+            int x = 12 * side;
+            int z = 11 + x;
+            fill(x, y + 2, -1, x, y + 3, 23, trim);
+            fill(-12, y + 2, z, 12, y + 3, z, trim);
+            fill(x, y + 8, -1, x, y + 9, 23, trim);
+            fill(-12, y + 8, z, 12, y + 9, z, trim);
+            fill(side * 9, y + 1, 2, side * 9, y + 1, 20, trim);
+            fill(-9, y + 1, 11 + side * 9, 9, y + 1, 11 + side * 9, trim);
+            // Clear central sight line for both archery and the rival's pathfinding.
+            for (int direction : new int[] {-1, 1}) {
+                int cx = side * (y == 38 ? 8 : 5);
+                int cz = 11 + direction * (y == 14 ? 6 : 4);
+                if (y == 14) {
+                    fill(cx, y + 2, cz, cx, y + 7, cz, column);
+                    fill(cx - 2, y + 7, cz - 2, cx + 2, y + 8, cz + 2, "cherry_leaves[persistent=true]");
+                    fill(cx - 1, y + 9, cz - 1, cx + 1, y + 9, cz + 1, "cherry_leaves[persistent=true]");
+                    block(cx, y + 6, cz, light);
+                } else {
+                    int height = y == 38 ? 6 : 3;
+                    fill(cx - 1, y + 2, cz, cx + 1, y + height, cz, column);
+                    fill(cx - 1, y + height + 1, cz, cx + 1, y + height + 1, cz, light);
+                    if (y < 0) fill(cx, y + 2, cz - 1, cx, y + 2, cz + 1, trim);
+                }
+            }
+        }
+        for (int x = -6; x <= 6; x += 6) {
+            for (int z = 5; z <= 17; z += 6) {
+                fill(x - 1, y + 1, z - 1, x + 1, y + 1, z + 1, "obsidian");
+                block(x, y + 1, z - 2, light);
+            }
+        }
+        fill(-1, y + 1, 19, 1, y + 1, 20, "gold_block");
     }
 
     private void block(int x, int y, int z, String block) {

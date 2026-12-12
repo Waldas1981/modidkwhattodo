@@ -33,7 +33,8 @@ enum Lesson {
         new Cue("Aim down. Tap as you fall into reach", ATTACK));
 
     enum Key {
-        FIRST("Hotbar 1"), SECOND("Hotbar 2"), ATTACK("Attack"), USE("Use"), FORWARD("Forward"),
+        FIRST("Hotbar 1"), SECOND("Hotbar 2"), THIRD("Hotbar 3"), FOURTH("Hotbar 4"),
+        INVENTORY("Inventory"), ATTACK("Attack"), USE("Use"), FORWARD("Forward"),
         BACK("Back"), LEFT("Left"), RIGHT("Right"), SPRINT("Sprint"), JUMP("Jump"), SNEAK("Sneak");
 
         final String action;

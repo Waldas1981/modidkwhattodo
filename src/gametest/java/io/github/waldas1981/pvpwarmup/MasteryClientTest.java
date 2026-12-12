@@ -16,14 +16,20 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 
 /** Separate test mod: exercise menu navigation, build the Academy and load the exact exported save. */
-public final class WarmupClientTest implements FabricClientGameTest {
+public final class MasteryClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         context.waitForScreen(TitleScreen.class);
         context.getInput().resizeWindow(854, 480);
         context.waitTick();
         context.clickScreenButton("pvpwarmup.title");
-        context.waitForScreen(WarmupScreen.class);
+        context.waitForScreen(MasteryScreen.class);
+        context.clickScreenButton("pvpwarmup.on");
+        if (PvpMastery.enabled()) throw new AssertionError("Coach toggle failed");
+        context.clickScreenButton("pvpwarmup.off");
+        if (!PvpMastery.enabled()) throw new AssertionError("Coach did not activate");
+        context.clickScreenButton("pvpwarmup.skills");
+        context.waitForScreen(SkillScreen.class);
         context.takeScreenshot("drills");
         context.clickScreenButton("pvpwarmup.back");
         context.waitForScreen(TitleScreen.class);
@@ -36,7 +42,7 @@ public final class WarmupClientTest implements FabricClientGameTest {
             if (count != 1) {
                 throw new AssertionError("Expected one title button, found " + count);
             }
-            client.gui.setScreen(new WarmupScreen((TitleScreen) client.gui.screen(), time::get));
+            client.gui.setScreen(new SkillScreen((TitleScreen) client.gui.screen(), time::get));
         });
         for (String mode : List.of("flick", "strafe", "tempo")) {
             context.clickScreenButton("pvpwarmup." + mode);

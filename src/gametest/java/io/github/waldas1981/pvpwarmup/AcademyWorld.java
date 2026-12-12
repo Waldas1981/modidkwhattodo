@@ -16,7 +16,7 @@ import net.minecraft.nbt.StringTag;
 
 /** Build a real 26.3 save. Export before the first lesson, then test a copy, never the download. */
 final class AcademyWorld {
-    private static final String NAME = "PvP Warmup Academy";
+    private static final String NAME = "PvP Mastery Academy";
     private static final Set<String> WORLD_SETTINGS = Set.of(
         "data/minecraft/game_rules.dat", "data/minecraft/weather.dat",
         "data/minecraft/world_gen_settings.dat", "data/minecraft/world_clocks.dat");

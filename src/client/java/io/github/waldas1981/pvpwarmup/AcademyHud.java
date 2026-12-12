@@ -29,7 +29,7 @@ final class AcademyHud {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
             Identifier.fromNamespaceAndPath("pvpwarmup", "academy"), (graphics, delta) -> {
                 var client = Minecraft.getInstance();
-                if (client.gui.screen() != null) return;
+                if (!PvpMastery.enabled() || client.gui.screen() != null) return;
                 var state = AcademyLink.current(client);
                 if (state != null) new AcademyHud(graphics, client, state).draw(client);
             });
@@ -49,6 +49,8 @@ final class AcademyHud {
         g.pose().scale(scale);
         if (state.lane() == 0) {
             lobby();
+        } else if (state.lane() == 6) {
+            duel(client);
         } else {
             var lesson = Lesson.at(state.lane());
             if (state.hits() >= 3) results(lesson);
@@ -72,7 +74,7 @@ final class AcademyHud {
             int ticks = state.best().get(lesson.ordinal());
             if (ticks > 0 && ticks <= lesson.par) gold++;
         }
-        panel(83, MINT, "WARMUP  /  ACADEMY", gold + " / 5 GOLD");
+        panel(83, MINT, "MASTERY  /  ACADEMY", gold + " / 5 GOLD");
         int lane = Lesson.recommend(state.best());
         if (lane == 6) {
             line("Next: 6  Circuit  /  yellow pad", 26, GOLD);
@@ -83,8 +85,8 @@ final class AcademyHud {
             line("Next: " + lane + "  " + lesson.name + "  /  walk to its pad", 26, lesson.color);
             line((best == 0 ? "First set" : "Best " + seconds(best)) + "   /   Gold " + seconds(lesson.par), 39, TEXT);
         }
-        line("Circuit best: " + seconds(state.record()) + "   /   15 reps", 52, DIM);
-        line("Hold " + label(options, Key.SNEAK) + " in a drill to return here", 66, DIM);
+        line("Circuit: " + seconds(state.record()) + "   /   " + state.duel().wins() + " duel wins", 52, DIM);
+        line(menuKey() + "   /   Choose a kit and fight Rook", 66, GOLD);
     }
 
     private void results(Lesson lesson) {
@@ -109,11 +111,61 @@ final class AcademyHud {
         line("Rep " + seconds(state.lap()) + "   /   Set " + seconds(state.clock()), 29, TEXT);
     }
 
-    private void instruction(Minecraft client, Lesson lesson) {
+    private static String menuKey() {
+        return PvpMastery.menu.isUnbound() ? "Pause menu" : PvpMastery.menu.getTranslatedKeyMessage().getString();
+    }
+
+    private void duel(Minecraft client) {
+        var stats = state.duel();
+        var kit = DuelKit.at(stats.kit());
+        if (stats.outcome() != 0) {
+            String result = switch (stats.outcome()) {
+                case 1 -> "VICTORY";
+                case 2 -> "ROOK WINS";
+                default -> "DRAW";
+            };
+            panel(86, stats.outcome() == 1 ? MINT : GOLD, result + "   /   " + kit.name, stats.rank(stats.kit()));
+            line("Damage " + stats.dealt() / 10f + " out  /  " + stats.taken() / 10f + " in", 26, TEXT);
+            line(stats.wins() + " W   " + stats.losses() + " L    /    Streak " + stats.streak(), 40, DIM);
+            line(stats.review(state.wind()), 54, GOLD);
+            line(menuKey() + "  /  Rematch or switch kits", 69, MINT);
+            return;
+        }
+        if (state.pause() == -1) {
+            panel(72, kit.color, "FREESTYLE", "LOADOUT");
+            line("Open " + label(options, Key.INVENTORY) + " to arrange your items.", 28, TEXT);
+            line("Walk off the gold tiles when ready.", 43, DIM);
+            line("This loadout lasts for this match.", 56, DIM);
+            return;
+        }
+        var motion = motion(client);
+        boolean demo = state.pause() > 0;
+        String badge = demo ? "DEMO  " + (1 + (80 - state.pause()) / 20) + " / 4" : (1800 - state.clock() + 19) / 20 + " s";
+        panel(86, kit.color, kit.name + "  /  " + DuelState.TIERS.get(stats.tier() - 1), badge);
+        var cue = demo ? kit.demo(state.pause()) : kit.next(motion, client.player.getHealth() / 2,
+            stats.crystals(), stats.shots());
+        line(cue.message(), 26, TEXT);
+        keys(cue, kit.color, demo);
+        if (demo) {
+            meter((80 - state.pause()) / 80f, kit.color);
+            line(DuelState.ARENAS.get(stats.arena() - 1) + "   /   Rook appears on the chime", 71, DIM);
+        } else {
+            float charge = motion.using() && kit == DuelKit.BOW ? state.hold() / 20f
+                : motion.using() && kit == DuelKit.SPEAR ? state.hold() / 12f : motion.strength();
+            meter(charge, charge >= 1 ? MINT : kit.color);
+            line("Rook " + stats.hp() + " HP   /   " + menuKey() + " for kits or lobby", 71, DIM);
+        }
+    }
+
+    private Lesson.Motion motion(Minecraft client) {
         var player = client.player;
-        var motion = new Lesson.Motion(player.getInventory().getSelectedSlot(), player.isUsingItem(),
+        return new Lesson.Motion(player.getInventory().getSelectedSlot(), player.isUsingItem(),
             player.isSprinting(), player.onGround(), player.fallDistance, player.getZ(), player.getXRot(),
             player.getAttackStrengthScale(0), state.hold(), state.wind());
+    }
+
+    private void instruction(Minecraft client, Lesson lesson) {
+        var motion = motion(client);
         boolean demo = state.pause() > 0;
         int elapsed = Lesson.DEMO_TICKS - state.pause();
         String phase = demo ? "WATCH   " + (elapsed / 20 + 1) + " / 4" : seconds(state.clock()) + "   " + state.hits() + " / 3";
@@ -232,6 +284,9 @@ final class AcademyHud {
         return switch (key) {
             case FIRST -> options.keyHotbarSlots[0];
             case SECOND -> options.keyHotbarSlots[1];
+            case THIRD -> options.keyHotbarSlots[2];
+            case FOURTH -> options.keyHotbarSlots[3];
+            case INVENTORY -> options.keyInventory;
             case ATTACK -> options.keyAttack;
             case USE -> options.keyUse;
             case FORWARD -> options.keyUp;

@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 
 import static io.github.waldas1981.pvpwarmup.PracticeRound.*;
 
-final class WarmupScreen extends Screen {
+final class SkillScreen extends Screen {
     private static final int WHITE = 0xFFF3FAFF;
     private static final int MUTED = 0xFFB1C4DD;
     private static final int MINT = 0xFF52F6BC;
@@ -33,11 +33,11 @@ final class WarmupScreen extends Screen {
     private int cursorY;
     private boolean attackHeld;
 
-    WarmupScreen(TitleScreen parent, LongSupplier clock) {
+    SkillScreen(TitleScreen parent, LongSupplier clock) {
         this(parent, clock, null);
     }
 
-    private WarmupScreen(TitleScreen parent, LongSupplier clock, Mode mode) {
+    private SkillScreen(TitleScreen parent, LongSupplier clock, Mode mode) {
         super(text(mode == null ? "title" : key(mode)));
         this.parent = parent;
         this.clock = clock;
@@ -85,12 +85,12 @@ final class WarmupScreen extends Screen {
     }
 
     private void start(Mode mode) {
-        minecraft.gui.setScreen(new WarmupScreen(parent, clock, mode));
+        minecraft.gui.setScreen(new SkillScreen(parent, clock, mode));
     }
 
     @Override
     public void onClose() {
-        minecraft.gui.setScreen(round == null ? parent : new WarmupScreen(parent, clock));
+        minecraft.gui.setScreen(round == null ? parent : new SkillScreen(parent, clock));
     }
 
     @Override

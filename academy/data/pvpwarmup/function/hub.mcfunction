@@ -1,4 +1,9 @@
 function pvpwarmup:target/clear
+execute if score @s pwa_lane matches 6 run function pvpwarmup:duel/clean
+scoreboard players set @s pwa_duel 0
+scoreboard players set @s pwa_result 0
+execute unless score @s pwa_map matches 1..3 run scoreboard players set @s pwa_map 1
+execute unless score @s pwa_tier matches 1..3 run scoreboard players set @s pwa_tier 1
 scoreboard players set @s pwa_lane 0
 scoreboard players set @s pwa_session 0
 scoreboard players set @s pwa_total 0
@@ -14,5 +19,5 @@ tp @s 0.5 65 21.5 180 6
 item replace entity @s hotbar.0 with minecraft:air
 item replace entity @s hotbar.1 with minecraft:air
 execute unless entity @e[type=minecraft:text_display,tag=pwa_board] run function pvpwarmup:ui/boards
-tellraw @s [{text:"ACADEMY  ",bold:true,color:"aqua"},{text:"Walk onto a coloured pad. Hold Sneak for 1.5s to return.",color:"white"}]
-tellraw @s [{text:"1 Tempo   ",color:"green"},{text:"2 Jab   ",color:"aqua"},{text:"3 Charge   ",color:"gold"},{text:"4 Drop   ",color:"light_purple"},{text:"5 Wind   ",color:"red"},{text:"6 Circuit",color:"yellow"}]
+tellraw @s [{text:"MASTERY  ",bold:true,color:"aqua"},{text:"Side pads: NPC duels. Front gates: drills. Pick your settings below.",color:"white"}]
+function pvpwarmup:ui/choices

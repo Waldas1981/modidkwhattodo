@@ -34,3 +34,30 @@ scoreboard objectives add pwa_pbtenth dummy
 scoreboard objectives add pwa_refresh dummy
 scoreboard players set #tps pwa_secs 20
 scoreboard players set #two pwa_secs 2
+
+# Lane 6 is the private duel arena. Rank = highest tier beaten with that kit.
+scoreboard objectives add pwa_duel trigger
+scoreboard objectives add pwa_map trigger
+scoreboard objectives add pwa_tier trigger
+scoreboard objectives add pwa_kit dummy
+scoreboard objectives add pwa_result dummy
+scoreboard objectives add pwa_npc dummy
+scoreboard objectives add pwa_rush dummy
+scoreboard objectives add pwa_wins dummy
+scoreboard objectives add pwa_losses dummy
+scoreboard objectives add pwa_streak dummy
+scoreboard objectives add pwa_high dummy
+scoreboard objectives add pwa_deaths deathCount
+scoreboard objectives add pwa_dealt minecraft.custom:minecraft.damage_dealt
+scoreboard objectives add pwa_taken minecraft.custom:minecraft.damage_taken
+scoreboard objectives add pwa_blocked minecraft.custom:minecraft.damage_blocked_by_shield
+scoreboard objectives add pwa_crystals minecraft.used:minecraft.end_crystal
+scoreboard objectives add pwa_shots minecraft.used:minecraft.bow
+scoreboard objectives add pwa_rank1 dummy
+scoreboard objectives add pwa_rank2 dummy
+scoreboard objectives add pwa_rank3 dummy
+scoreboard objectives add pwa_rank4 dummy
+scoreboard objectives add pwa_rank5 dummy
+scoreboard objectives add pwa_rank6 dummy
+scoreboard objectives add pwa_rank7 dummy
+scoreboard objectives add pwa_rank8 dummy

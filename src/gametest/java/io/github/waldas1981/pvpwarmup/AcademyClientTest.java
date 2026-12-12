@@ -27,6 +27,51 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         charge();
         mace();
         circuit();
+        duels();
+    }
+
+    private void duels() {
+        context.getInput().pressKey(PvpMastery.menu);
+        context.waitForScreen(MasteryScreen.class);
+        context.clickScreenButton("pvpwarmup.kit.4");
+        context.clickScreenButton("pvpwarmup.map.1");
+        context.clickScreenButton("pvpwarmup.tier.1");
+        context.takeScreenshot("loadouts");
+        context.clickScreenButton("pvpwarmup.duel");
+        context.waitForScreen(null);
+        context.waitTicks(6);
+        var duel = state().duel();
+        check(state().lane() == 6 && duel.kit() == 4 && duel.arena() == 2 && duel.tier() == 2,
+            "Chosen kit, arena and difficulty must reach the world");
+        skipPause();
+        check(state().duel().hp() > 0, "Rook must have health");
+        context.takeScreenshot("grove");
+        command("kill @e[tag=pwa_rival]");
+        context.waitTicks(4);
+        check(state().duel().wins() == 1 && state().duel().badges().get(3) == 2,
+            "Win and crystal badge did not persist");
+        leave();
+        command("execute as @a run trigger pwa_map set 3");
+        command("execute as @a run trigger pwa_tier set 1");
+        command("tp @a -17.5 65 10.5");
+        context.waitTicks(5);
+        check(state().lane() == 6 && state().duel().kit() == 1 && state().duel().arena() == 3, "Vanilla duel pad");
+        skipPause();
+        context.waitTicks(120);
+        check(state().duel().taken() > 0, "Rook did not reach and hurt the player");
+        context.takeScreenshot("rook");
+        command("kill @p");
+        context.waitTicks(8);
+        check(state().duel().losses() == 1 && state().duel().streak() == 0, "Loss was not recorded");
+        leave();
+        for (int kit = 2; kit <= 8; kit++) {
+            command("execute as @a run trigger pwa_duel set " + kit);
+            context.waitTicks(4);
+            check(state().lane() == 6 && state().duel().kit() == kit, "Vanilla kit " + kit);
+            skipPause();
+            check(state().duel().hp() > 0, "Missing rival for kit " + kit);
+            leave();
+        }
     }
 
     private void jab() {
