@@ -81,8 +81,38 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         }), "Rook must close distance on the player");
         command("kill @e[tag=pwa_rival]");
         context.waitTicks(4);
-        check(state().duel().wins() == 1 && state().duel().badges().get(3) == 2,
-            "Win and crystal badge did not persist");
+        if (state().duel().wins() != 1 || state().duel().badges().get(3) != 2) {
+            var afterKill = world.getServer().computeOnServer(server -> {
+                var scoreboard = server.getScoreboard();
+                var builder = new StringBuilder();
+                ServerPlayer human = null;
+                int botCount = 0;
+                float botHealth = -1;
+                boolean botDead = false;
+                for (var player : server.getPlayerList().getPlayers()) {
+                    if (player.entityTags().contains("pwa_bot")) {
+                        botCount++;
+                        botHealth = player.getHealth();
+                        botDead = player.isDeadOrDying();
+                    } else {
+                        human = player;
+                    }
+                }
+                int rivalEntities = 0;
+                for (var level : server.getAllLevels()) {
+                    for (var entity : level.getEntities().getAll()) {
+                        if (entity.entityTags().contains("pwa_rival")) rivalEntities++;
+                    }
+                }
+                builder.append("bots=").append(botCount).append(" botHealth=").append(botHealth)
+                    .append(" botDead=").append(botDead).append(" rivalEntities=").append(rivalEntities);
+                for (String name : new String[]{"pwa_spawn", "pwa_result", "pwa_wins", "pwa_pause", "pwa_dbg1"}) {
+                    builder.append(' ').append(name).append('=').append(score(scoreboard, human, name));
+                }
+                return builder.toString();
+            });
+            throw new AssertionError("Win and crystal badge did not persist: " + afterKill + " state=" + state());
+        }
         leave();
         command("execute as @a[tag=!pwa_bot] run trigger pwa_map set 3");
         command("execute as @a[tag=!pwa_bot] run trigger pwa_tier set 1");
