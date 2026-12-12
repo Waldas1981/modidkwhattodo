@@ -291,8 +291,14 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
             }
             builder.append("players=").append(server.getPlayerList().getPlayers().size())
                 .append(" bots=").append(bots).append(" rivals=").append(rivals);
-            for (String name : new String[]{"pwa_lane", "pwa_spawn", "pwa_pause", "pwa_npc", "pwa_kit"}) {
+            for (String name : new String[]{"pwa_lane", "pwa_spawn", "pwa_pause", "pwa_npc", "pwa_kit",
+                    "pwa_duel", "pwa_again", "pwa_result", "pwa_deaths", "pwa_exit",
+                    "pwa_dbg1", "pwa_dbg2", "pwa_dbg3"}) {
                 builder.append(' ').append(name).append('=').append(score(scoreboard, human, name));
+            }
+            if (human != null) {
+                builder.append(" pos=").append(String.format(java.util.Locale.ROOT, "%.1f,%.1f,%.1f",
+                    human.getX(), human.getY(), human.getZ()));
             }
             builder.append(" heartbeat=").append(score(scoreboard, null, "pwa_diff"));
             builder.append(" mod=").append(score(scoreboard, null, "pwa_lane"));

@@ -69,3 +69,6 @@ gamerule keep_inventory true
 scoreboard objectives add pwa_spawn dummy
 scoreboard objectives add pwa_diff dummy
 scoreboard objectives add pwa_pers dummy
+scoreboard objectives add pwa_dbg1 dummy
+scoreboard objectives add pwa_dbg2 dummy
+scoreboard objectives add pwa_dbg3 dummy

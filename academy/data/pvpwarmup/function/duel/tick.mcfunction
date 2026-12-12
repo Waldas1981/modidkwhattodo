@@ -1,3 +1,4 @@
+scoreboard players add @s pwa_dbg1 1
 execute if score @s pwa_again matches 1.. run return run function pvpwarmup:duel/start
 execute if score @s pwa_result matches 1.. run return run function pvpwarmup:duel/review
 execute if score @s pwa_deaths matches 1.. run return run function pvpwarmup:duel/loss

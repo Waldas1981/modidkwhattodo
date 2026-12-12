@@ -1,3 +1,4 @@
+scoreboard players add @s pwa_dbg3 1
 tp @s 0.5 -34 19.5 180 4
 execute if score @s pwa_kit matches 4 run gamemode survival @s
 execute if score @s pwa_kit matches 8 run gamemode survival @s
