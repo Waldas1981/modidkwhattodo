@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -28,6 +29,9 @@ final class WarmupScreen extends Screen {
     private final PracticeRound round; // Null on the drill picker.
     private final long startMs;
     private boolean finished;
+    private int cursorX;
+    private int cursorY;
+    private boolean attackHeld;
 
     WarmupScreen(TitleScreen parent, LongSupplier clock) {
         this(parent, clock, null);
@@ -102,11 +106,35 @@ final class WarmupScreen extends Screen {
         if (round == null || finished) {
             return super.mouseClicked(event, doubleClick);
         }
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+        var attack = minecraft.options.keyAttack;
+        if (attack.matchesMouse(event) || attack.isUnbound() && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             round.click(elapsed(), event.x(), event.y());
             return true;
         }
         return false;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (round != null && !finished && event.key() != InputConstants.KEY_ESCAPE
+                && minecraft.options.keyAttack.matches(event)) {
+            if (!attackHeld) round.click(elapsed(), cursorX, cursorY);
+            attackHeld = true;
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean keyReleased(KeyEvent event) {
+        if (minecraft.options.keyAttack.matches(event)) attackHeld = false;
+        return super.keyReleased(event);
+    }
+
+    private Component hint(Mode mode) {
+        var binding = minecraft.options.keyAttack.isUnbound() ? text("fallback")
+            : minecraft.options.keyAttack.getTranslatedKeyMessage();
+        return text(key(mode) + ".hint", binding);
     }
 
     @Override
@@ -137,10 +165,12 @@ final class WarmupScreen extends Screen {
                 for (Mode mode : Mode.values()) {
                     int top = y - 53 + 40 * mode.ordinal();
                     g.fill(x - 106, top, x - 103, top + 20, accent(mode));
-                    g.centeredText(font, text(key(mode) + ".hint"), x, top + 23, MUTED);
+                    g.centeredText(font, hint(mode), x, top + 23, MUTED);
                 }
             }
         } else {
+            cursorX = mouseX;
+            cursorY = mouseY;
             play(g, x, y, elapsed());
         }
         super.extractRenderState(g, mouseX, mouseY, delta);
@@ -178,7 +208,7 @@ final class WarmupScreen extends Screen {
         g.text(font, text("escape"), 12, height - 19, MUTED);
         if (elapsed < 0) {
             heading(g, Component.literal(Long.toString((-elapsed + 999) / 1000)), y - 25, color, 4);
-            g.centeredText(font, text(key(round.mode) + ".hint"), x, y + 24, WHITE);
+            g.centeredText(font, hint(round.mode), x, y + 24, WHITE);
             return;
         }
 
@@ -219,7 +249,7 @@ final class WarmupScreen extends Screen {
     private void lane(GuiGraphicsExtractor g, int x, int y, long elapsed, int color) {
         int spacing = Math.min((width - 48) / 4, 112);
         int window = Math.round((float) spacing * WINDOW / BEAT);
-        g.centeredText(font, text("tempo.hint"), x, y - 50, WHITE);
+        g.centeredText(font, hint(Mode.TEMPO), x, y - 50, WHITE);
         g.fill(x - 2 * spacing, y - 16, x + 2 * spacing, y + 16, INK);
         g.fill(x - window, y - 16, x + window + 1, y + 16, 0x6652F6BC);
         g.fill(x, y - 22, x + 1, y + 22, MINT);

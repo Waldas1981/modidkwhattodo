@@ -1,0 +1,244 @@
+package io.github.waldas1981.pvpwarmup;
+
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+
+import static io.github.waldas1981.pvpwarmup.Lesson.Key;
+
+/** A read-only lesson card. All drawing is in screen space, away from the crosshair. */
+final class AcademyHud {
+    private static final int WIDTH = 236;
+    private static final int INK = 0xff0b1425;
+    private static final int DIM = 0xffb1c4dd;
+    private static final int TEXT = 0xfff3faff;
+    private static final int MINT = 0xff52f6bc;
+    private static final int GOLD = 0xffffd36c;
+    private static final int BAR = 0xff334760;
+    private final GuiGraphicsExtractor g;
+    private final Font font;
+    private final Options options;
+    private final AcademyLink state;
+
+    static void register() {
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+            Identifier.fromNamespaceAndPath("pvpwarmup", "academy"), (graphics, delta) -> {
+                var client = Minecraft.getInstance();
+                if (client.gui.screen() != null) return;
+                var state = AcademyLink.current(client);
+                if (state != null) new AcademyHud(graphics, client, state).draw(client);
+            });
+    }
+
+    private AcademyHud(GuiGraphicsExtractor g, Minecraft client, AcademyLink state) {
+        this.g = g;
+        this.font = client.font;
+        this.options = client.options;
+        this.state = state;
+    }
+
+    private void draw(Minecraft client) {
+        g.pose().pushMatrix();
+        g.pose().translate(7, 7);
+        float scale = Math.min(1, Math.min((g.guiWidth() - 14) / (float) WIDTH, (g.guiHeight() / 2f - 20) / 86));
+        g.pose().scale(scale);
+        if (state.lane() == 0) {
+            lobby();
+        } else {
+            var lesson = Lesson.at(state.lane());
+            if (state.hits() >= 3) results(lesson);
+            else if (state.pause() > 0 && state.hits() > 0) point(lesson);
+            else instruction(client, lesson);
+        }
+        g.pose().popMatrix();
+    }
+
+    private void panel(int height, int color, String title, String badge) {
+        g.fill(0, 0, WIDTH, height, 0xe60b1425);
+        g.fill(0, 0, WIDTH, 2, color);
+        g.fill(0, 2, WIDTH, 21, 0xee172941);
+        g.text(font, title, 8, 7, color);
+        g.text(font, badge, WIDTH - 8 - font.width(badge), 7, TEXT);
+    }
+
+    private void lobby() {
+        int gold = 0;
+        for (var lesson : Lesson.values()) {
+            int ticks = state.best().get(lesson.ordinal());
+            if (ticks > 0 && ticks <= lesson.par) gold++;
+        }
+        panel(83, MINT, "WARMUP  /  ACADEMY", gold + " / 5 GOLD");
+        int lane = Lesson.recommend(state.best());
+        if (lane == 6) {
+            line("Next: 6  Circuit  /  yellow pad", 26, GOLD);
+            line("Beat all five sets in one run", 39, TEXT);
+        } else {
+            var lesson = Lesson.at(lane);
+            int best = state.best().get(lesson.ordinal());
+            line("Next: " + lane + "  " + lesson.name + "  /  walk to its pad", 26, lesson.color);
+            line((best == 0 ? "First set" : "Best " + seconds(best)) + "   /   Gold " + seconds(lesson.par), 39, TEXT);
+        }
+        line("Circuit best: " + seconds(state.record()) + "   /   15 reps", 52, DIM);
+        line("Hold " + label(options, Key.SNEAK) + " in a drill to return here", 66, DIM);
+    }
+
+    private void results(Lesson lesson) {
+        boolean end = state.circuit() && state.lane() == 5;
+        panel(75, GOLD, end ? "CIRCUIT  /  15 CLEAN" : "SET  /  " + lesson.name, lesson.medal(state.clock()));
+        int best = state.best().get(lesson.ordinal());
+        line("Time " + seconds(state.clock()) + "   /   Best " + seconds(best), 27, TEXT);
+        if (end) {
+            line("Total " + seconds(state.total()) + "   /   PB " + seconds(state.record()), 41, GOLD);
+        } else {
+            int diff = state.clock() - lesson.par;
+            line(diff > 0 ? "Cut " + seconds(diff) + " for gold" : "Gold pace! Repeat it in the circuit.", 41, MINT);
+        }
+        int next = state.circuit() && !end ? state.lane() + 1 : Lesson.recommend(state.best());
+        line("Next: " + next + "  " + (next == 6 ? "Circuit" : Lesson.at(next).name), 56, DIM);
+    }
+
+    private void point(Lesson lesson) {
+        panel(48, MINT, "CLEAN  /  " + lesson.name, state.hits() + " / 3");
+        line("Rep " + seconds(state.split()) + "   /   Set " + seconds(state.clock()), 29, TEXT);
+    }
+
+    private void instruction(Minecraft client, Lesson lesson) {
+        var player = client.player;
+        var motion = new Lesson.Motion(player.getInventory().getSelectedSlot(), player.isUsingItem(),
+            player.isSprinting(), player.onGround(), player.fallDistance, player.getZ(), player.getXRot(),
+            player.getAttackStrengthScale(0), state.hold(), state.wind());
+        boolean demo = state.pause() > 0;
+        int elapsed = Lesson.DEMO_TICKS - state.pause();
+        String phase = demo ? "WATCH   " + (elapsed / 20 + 1) + " / 4" : seconds(state.clock()) + "   " + state.hits() + " / 3";
+        panel(86, lesson.color, (state.circuit() ? "RUN  " : "") + state.lane() + "  /  " + lesson.name, phase);
+        var cue = demo ? lesson.demo(state.pause()) : lesson.next(motion);
+        line(cue.message(), 26, TEXT);
+        keys(cue, lesson.color, demo);
+        if (demo) {
+            demo(lesson, elapsed);
+            meter(elapsed / (float) Lesson.DEMO_TICKS, lesson.color);
+            line("Demo only   /   your turn on the chime", 71, DIM);
+        } else {
+            float value = switch (lesson) {
+                case TEMPO, JAB -> motion.strength();
+                case CHARGE -> state.hold() / 12f;
+                case DROP, WIND -> (float) motion.fall() / 1.5f;
+            };
+            meter(value, value >= 1 ? MINT : lesson.color);
+            String hint = Lesson.correction(state.tip());
+            line(hint.isEmpty() ? "Gold " + seconds(lesson.par) + "  /  Hold " + label(options, Key.SNEAK) + " for lobby" : hint,
+                71, hint.isEmpty() ? DIM : GOLD);
+        }
+    }
+
+    // A small animated side view. Neither dot comes from a real entity or the player's aim.
+    private void demo(Lesson lesson, int elapsed) {
+        int y = 58;
+        int x = 176;
+        int dummy = 222;
+        int runner = x + 4;
+        float t = elapsed / (float) Lesson.DEMO_TICKS;
+        int lift = 0;
+        switch (lesson) {
+            case TEMPO -> {
+                dummy -= (int) (14 * (1 + Math.sin(t * 8)));
+                runner = dummy - 11;
+            }
+            case JAB -> {
+                runner += Math.min(17, elapsed / 2);
+                g.fill(190, y, 204, y + 2, lesson.color);
+            }
+            case CHARGE -> runner += (int) (Math.max(0, t - 0.45) * 68);
+            case DROP -> {
+                g.fill(x, y - 13, x + 19, y - 11, lesson.color);
+                runner += (int) (t * 37);
+                lift = (int) (13 * Math.min(1, (1 - t) * 2));
+            }
+            case WIND -> {
+                double arc = Math.max(0, (t - 0.27) / 0.73);
+                lift = (int) (15 * 4 * arc * (1 - arc));
+                runner += (int) (arc * 36);
+            }
+        }
+        g.fill(x, y, 228, y + 1, DIM);
+        g.fill(dummy - 2, y - 8, dummy + 2, y, t > 0.9 ? MINT : GOLD);
+        g.fill(runner - 2, y - 5 - lift, runner + 2, y - lift, lesson.color);
+        if (t > 0.86) g.fill(runner + 2, y - 4 - lift, dummy, y - 3 - lift, TEXT);
+    }
+
+    private void meter(float fraction, int color) {
+        g.fill(8, 63, WIDTH - 8, 66, BAR);
+        int end = 8 + Math.round((WIDTH - 16) * Math.clamp(fraction, 0f, 1f));
+        if (end > 8) g.fill(8, 63, end, 66, color);
+    }
+
+    private void keys(Lesson.Cue cue, int accent, boolean demo) {
+        var keys = cue.keys();
+        if (keys.isEmpty()) {
+            g.text(font, "TRACK  /  WAIT", 9, 44, DIM);
+            return;
+        }
+        int width = (keys.size() - 1) * 12;
+        for (var key : keys) width += font.width(label(options, key)) + 12;
+        g.pose().pushMatrix();
+        g.pose().translate(8, 40);
+        g.pose().scale(Math.min(1, (demo ? 160f : WIDTH - 16f) / width));
+        int x = 0;
+        for (var key : keys) {
+            if (x > 0) {
+                g.text(font, cue.alternatives() ? "/" : "+", x + 3, 4, DIM);
+                x += 12;
+            }
+            var mapping = mapping(options, key);
+            String name = label(options, key);
+            int right = x + font.width(name) + 12;
+            boolean pressed = demo || mapping.isDown();
+            int color = mapping.isUnbound() ? 0xffff808b : accent;
+            g.fill(x, 0, right, 17, pressed ? color : BAR);
+            g.fill(x, 15, right, 17, color);
+            g.text(font, name, x + 6, 4, pressed ? INK : TEXT, false);
+            x = right;
+        }
+        g.pose().popMatrix();
+    }
+
+    private void line(String text, int top, int color) {
+        g.pose().pushMatrix();
+        g.pose().translate(8, top);
+        g.pose().scale(Math.min(1, (WIDTH - 16f) / Math.max(1, font.width(text))));
+        g.text(font, text, 0, 0, color);
+        g.pose().popMatrix();
+    }
+
+    private static String seconds(int ticks) {
+        if (ticks <= 0) return "--";
+        int hundredths = ticks % 20 * 5;
+        return ticks / 20 + (hundredths < 10 ? ".0" : ".") + hundredths + "s";
+    }
+
+    static String label(Options options, Key key) {
+        var mapping = mapping(options, key);
+        return mapping.isUnbound() ? "Bind " + key.action : mapping.getTranslatedKeyMessage().getString();
+    }
+
+    private static KeyMapping mapping(Options options, Key key) {
+        return switch (key) {
+            case FIRST -> options.keyHotbarSlots[0];
+            case SECOND -> options.keyHotbarSlots[1];
+            case ATTACK -> options.keyAttack;
+            case USE -> options.keyUse;
+            case FORWARD -> options.keyUp;
+            case BACK -> options.keyDown;
+            case LEFT -> options.keyLeft;
+            case RIGHT -> options.keyRight;
+            case SPRINT -> options.keySprint;
+            case JUMP -> options.keyJump;
+            case SNEAK -> options.keyShift;
+        };
+    }
+}

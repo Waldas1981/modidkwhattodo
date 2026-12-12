@@ -60,9 +60,6 @@ tasks.named('runClientGameTest') {
         options.parentFile.mkdirs()
         options.text = 'version:5023\npreferredGraphicsBackend:"opengl"\n'
     }
-}
-
-tasks.named('runClientGameTest') {
     systemProperty 'pvpwarmup.pack', layout.projectDirectory.dir('academy').asFile.absolutePath
     systemProperty 'pvpwarmup.icon', layout.projectDirectory.file('src/main/resources/assets/pvpwarmup/icon.png').asFile.absolutePath
 }

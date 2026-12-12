@@ -8,6 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 
@@ -56,6 +57,18 @@ public final class WarmupClientTest implements FabricClientGameTest {
             if (academy == null || academy.lane() != 0) {
                 throw new AssertionError("Expected Academy lobby in the exported world");
             }
+            context.runOnClient(client -> {
+                var options = client.options;
+                // Verify the coach reads Controls now, not the defaults cached at login.
+                String before = AcademyHud.label(options, Lesson.Key.USE);
+                options.keyUse.setKey(options.keyJump.getDefaultKey());
+                String after = AcademyHud.label(options, Lesson.Key.USE);
+                options.keyUse.setKey(options.keyUse.getDefaultKey());
+                KeyMapping.resetMapping();
+                if (before.equals(after) || !after.equals(AcademyHud.label(options, Lesson.Key.JUMP))) {
+                    throw new AssertionError("Coach missed a remapped Use key: " + before + " -> " + after);
+                }
+            });
             world.getConnection().waitForChunksRender();
             context.takeScreenshot("academy");
             world.getServer().runCommand("tp @a -8.5 65 5.5");

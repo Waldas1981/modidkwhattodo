@@ -6,6 +6,7 @@ scoreboard objectives add pwa_split dummy
 scoreboard objectives add pwa_pause dummy
 scoreboard objectives add pwa_tip dummy
 scoreboard objectives add pwa_hold dummy
+scoreboard objectives add pwa_flight dummy
 scoreboard objectives add pwa_motion dummy
 scoreboard objectives add pwa_sprint minecraft.custom:minecraft.sprint_one_cm
 scoreboard objectives add pwa_wind minecraft.used:minecraft.wind_charge

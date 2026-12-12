@@ -4,6 +4,7 @@ scoreboard players set @s pwa_motion 0
 scoreboard players set @s pwa_hold 0
 scoreboard players set @s pwa_sprint 0
 scoreboard players set @s pwa_wind 0
+scoreboard players set @s pwa_flight 0
 kill @e[tag=pwa_dummy]
 kill @e[type=minecraft:item,x=-26,y=62,z=-23,dx=52,dy=22,dz=49]
 effect give @s minecraft:saturation 1 5 true
