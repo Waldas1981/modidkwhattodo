@@ -11,9 +11,11 @@ execute if score @s pwa_lane matches 2 run scoreboard players operation @s pwa_p
 execute if score @s pwa_lane matches 3 run scoreboard players operation @s pwa_pb3 = @s pwa_best
 execute if score @s pwa_lane matches 4 run scoreboard players operation @s pwa_pb4 = @s pwa_best
 execute if score @s pwa_lane matches 5 run scoreboard players operation @s pwa_pb5 = @s pwa_best
+scoreboard players operation @s pwa_secs = @s pwa_best
+function pvpwarmup:ui/pb
 scoreboard players operation @s pwa_secs = @s pwa_clock
 function pvpwarmup:ui/time
-tellraw @s [{text:"SET ",color:"aqua"},{score:{name:"@s",objective:"pwa_lane"}},{text:"   /   3 clean   /   "},{score:{name:"@s",objective:"pwa_secs"}},{text:"."},{score:{name:"@s",objective:"pwa_tenth"}},{text:" s   /   Best: "},{score:{name:"@s",objective:"pwa_best"}},{text:" ticks",color:"gray"}]
+tellraw @s [{text:"SET ",color:"aqua"},{score:{name:"@s",objective:"pwa_lane"}},{text:"   /   3 clean   /   "},{score:{name:"@s",objective:"pwa_secs"}},{text:"."},{score:{name:"@s",objective:"pwa_tenth"}},{text:" s   /   Best: "},{score:{name:"@s",objective:"pwa_pbsec"}},{text:"."},{score:{name:"@s",objective:"pwa_pbtenth"}},{text:" s",color:"gray"}]
 title @s actionbar [{text:"3 / 3   /   ",color:"green"},{score:{name:"@s",objective:"pwa_secs"}},{text:"."},{score:{name:"@s",objective:"pwa_tenth"}},{text:" s"}]
 playsound minecraft:entity.player.levelup master @s ~ ~ ~ 0.5 1.2
 execute if score @s pwa_session matches 1 if score @s pwa_lane matches 5 run function pvpwarmup:round/record

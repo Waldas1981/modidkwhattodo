@@ -1,5 +1,12 @@
 scoreboard players add @s pwa_clock 1
+# Lap includes failed attempts; split is reset on each trip back to the start line.
+scoreboard players add @s pwa_lap 1
 scoreboard players add @s pwa_split 1
+# Brief corrections give way to the normal button prompt. Keep the last one for review.
+execute if score @s pwa_tip matches 1.. run scoreboard players operation @s pwa_review = @s pwa_tip
+execute if score @s pwa_tip matches 1.. run scoreboard players add @s pwa_notice 1
+execute if score @s pwa_notice matches 50.. run scoreboard players set @s pwa_tip 0
+execute if score @s pwa_tip matches 0 run scoreboard players set @s pwa_notice 0
 execute if score @s pwa_motion matches 1.. run scoreboard players remove @s pwa_motion 1
 execute if score @s pwa_motion matches 0 run scoreboard players set @s pwa_hold 0
 execute if score @s pwa_lane matches 1 as @e[tag=pwa_dummy] at @s run function pvpwarmup:target/strafe

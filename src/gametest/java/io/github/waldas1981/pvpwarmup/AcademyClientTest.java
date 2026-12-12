@@ -101,6 +101,7 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         context.waitTicks(12);
         damage("player_attack", 6);
         check(state().hits() == 1, "Clean sword hit rejected");
+        check(state().review() == 1 && state().slowest() > 0, "Missing feedback after recovery");
         // Step past the remaining reps to isolate the state machine from input timing.
         for (int lane = 1; lane <= 5; lane++) {
             check(state().circuit() && state().lane() == lane, "Expected circuit lane " + lane);

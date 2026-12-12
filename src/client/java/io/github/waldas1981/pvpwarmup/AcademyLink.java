@@ -14,8 +14,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.scores.Scoreboard;
 
 /** Read game-owned scores on their own thread. No networking or game inputs are needed. */
-record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int clock, int split,
-                   int pause, int tip, int hold, int wind, boolean circuit, int total, int record,
+record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int clock, int lap,
+                   int pause, int tip, int review, int slowest, int hold, int wind,
+                   boolean circuit, int total, int record,
                    List<Integer> best) {
     private static final BlockPos SEAL = new BlockPos(0, 63, 16);
     private static volatile AcademyLink snapshot;
@@ -54,7 +55,8 @@ record AcademyLink(IntegratedServer owner, UUID player, int lane, int hits, int 
             return null;
         }
         return new AcademyLink(local, player.getUUID(), lane, scores.get("hits"), scores.get("clock"),
-            scores.get("split"), scores.get("pause"), scores.get("tip"), scores.get("hold"), scores.get("wind"),
+            scores.get("lap"), scores.get("pause"), scores.get("tip"), scores.get("review"), scores.get("slowest"),
+            scores.get("hold"), scores.get("wind"),
             scores.get("session") == 1, scores.get("total"), scores.get("record"),
             List.of(scores.get("pb1"), scores.get("pb2"), scores.get("pb3"), scores.get("pb4"), scores.get("pb5")));
     }

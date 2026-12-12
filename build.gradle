@@ -76,28 +76,48 @@ tasks.register('academyZip', Zip) {
     archiveFileName = "pvp-warmup-academy-mc${project.minecraft_version}-${project.version}.zip"
 }
 
-// Verify the zipped save itself, independent of the development Fabric client. Sync always
-// starts from an empty game directory and never touches a user's Minecraft installation.
-def vanillaDir = layout.buildDirectory.dir('run/vanillaCheck')
-tasks.register('installAcademy', Sync) {
-    dependsOn tasks.named('academyZip')
-    from(zipTree(tasks.named('academyZip', Zip).flatMap { it.archiveFile })) {
-        into 'saves'
+// The installed-mod check adds only this test observer (no extra Fabric API or dev libraries).
+def observerJar = tasks.register('observerJar', Jar) {
+    from('src/gametest/probe')
+    from(sourceSets.gametest.output.classesDirs) {
+        include '**/InstalledModTest.class', '**/VanillaWorldTest.class'
     }
-    into vanillaDir
+    destinationDirectory = layout.buildDirectory.dir('testTools')
+    archiveFileName = 'observer.jar'
 }
 
-tasks.register('testVanillaWorld', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
-    dependsOn tasks.named('installAcademy')
-    runDir.set(vanillaDir)
-    mods.setFrom([])
-    getClasspath().from(sourceSets.gametest.output.classesDirs)
-    getMainClass().set('io.github.waldas1981.pvpwarmup.VanillaWorldTest')
-    programArgs.addAll('--version', project.minecraft_version, '--username', 'PracticeTest',
-        '--accessToken', '0', '--quickPlaySingleplayer', 'PvP Warmup Academy')
-    doLast {
-        if (!file('build/run/vanillaCheck/vanilla.ok').isFile()) {
-            throw new GradleException('Vanilla Minecraft did not activate the spear pad')
+// Launch the released files from clean, disposable installations using the production game.
+['VanillaWorld', 'InstalledMod'].each { check ->
+    def vanilla = check == 'VanillaWorld'
+    def directory = layout.buildDirectory.dir("run/${check}")
+    def install = tasks.register("install${check}", Sync) {
+        dependsOn tasks.named('academyZip')
+        from(zipTree(tasks.named('academyZip', Zip).flatMap { it.archiveFile })) {
+            into 'saves'
+        }
+        if (!vanilla) {
+            from([tasks.named('jar'), observerJar]) { into 'mods' }
+        }
+        into directory
+        outputs.upToDateWhen { false }
+        doLast {
+            directory.get().file('options.txt').asFile.text = 'version:5023\npreferredGraphicsBackend:"vulkan"\nonboardAccessibility:false\npauseOnLostFocus:false\nrenderDistance:4\n'
+        }
+    }
+    tasks.register("test${check}", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+        dependsOn install
+        runDir.set(directory)
+        mods.setFrom([]) // Use only the JARs physically installed in mods/.
+        if (vanilla) {
+            getClasspath().from(sourceSets.gametest.output.classesDirs)
+            getMainClass().set('io.github.waldas1981.pvpwarmup.VanillaWorldTest')
+        }
+        programArgs.addAll('--version', project.minecraft_version, '--username', 'PracticeTest',
+            '--accessToken', '0', '--quickPlaySingleplayer', 'PvP Warmup Academy')
+        doLast {
+            if (!directory.get().file('verified.ok').asFile.isFile()) {
+                throw new GradleException("${check}: Minecraft did not activate the spear pad")
+            }
         }
     }
 }

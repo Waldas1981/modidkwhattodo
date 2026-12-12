@@ -3,6 +3,10 @@ scoreboard objectives add pwa_lane dummy
 scoreboard objectives add pwa_hits dummy
 scoreboard objectives add pwa_clock dummy
 scoreboard objectives add pwa_split dummy
+scoreboard objectives add pwa_lap dummy
+scoreboard objectives add pwa_slowest dummy
+scoreboard objectives add pwa_review dummy
+scoreboard objectives add pwa_notice dummy
 scoreboard objectives add pwa_pause dummy
 scoreboard objectives add pwa_tip dummy
 scoreboard objectives add pwa_hold dummy
@@ -25,6 +29,8 @@ scoreboard objectives add pwa_pb5 dummy
 scoreboard objectives add pwa_best dummy
 scoreboard objectives add pwa_secs dummy
 scoreboard objectives add pwa_tenth dummy
+scoreboard objectives add pwa_pbsec dummy
+scoreboard objectives add pwa_pbtenth dummy
 scoreboard objectives add pwa_refresh dummy
 scoreboard players set #tps pwa_secs 20
 scoreboard players set #two pwa_secs 2

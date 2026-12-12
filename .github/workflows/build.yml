@@ -27,18 +27,12 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y mesa-vulkan-drivers
           fi
-      - name: Play-test the coach, package the world and open the ZIP in unmodded Minecraft
-        run: timeout -k 15s 5m ./gradlew testVanillaWorld --console=plain 2>&1 | tee gametest.log
+      - name: Play-test the coach, then launch the ZIP in vanilla and with the packaged JAR
+        run: timeout -k 15s 6m ./gradlew testVanillaWorld testInstalledMod --console=plain 2>&1 | tee gametest.log
         shell: bash
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           SDL_AUDIODRIVER: dummy
-      - name: Inspect exported data
-        if: always()
-        run: |
-          if test -d build/world; then
-            echo "::notice title=World data::$(unzip -Z1 build/world/*.zip | grep 'Academy/data/minecraft/.*dat$' | tr '\n' ' ')"
-          fi
       - name: Annotate compilation and client test failures
         if: failure() || cancelled()
         run: |
@@ -63,7 +57,7 @@ jobs:
           unzip -p "$jar" fabric.mod.json | jq -e '.environment == "client" and (.jars | length == 5)'
           unzip -Z1 "$jar" | grep -q '/PvpWarmup.class$'
           unzip -Z1 "$jar" | grep -q '/AcademyHud.class$'
-          if unzip -Z1 "$jar" | grep -q '/WarmupClientTest.class$'; then exit 1; fi
+          if unzip -Z1 "$jar" | grep -Eq '(Test|AcademyArena|AcademyWorld).class$'; then exit 1; fi
           unzip -tq "$jar"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -79,8 +73,10 @@ jobs:
           unzip -Z1 "$world" > contents
           grep -Fx 'PvP Warmup Academy/level.dat' contents
           grep -Fx 'PvP Warmup Academy/datapacks/pvpwarmup/pack.mcmeta' contents
+          grep -Fx 'PvP Warmup Academy/data/minecraft/game_rules.dat' contents
+          grep -Fx 'PvP Warmup Academy/data/minecraft/world_gen_settings.dat' contents
           grep -F '/region/' contents | grep -F '.mca'
-          if grep -E '/(players?|playerdata|stats|advancements|fabric)/|session.lock|level.dat_old|\.jar$' contents; then exit 1; fi
+          if grep -E '/(players?|playerdata|stats|advancements|fabric)/|session.lock|scoreboard.dat|level.dat_old|\.jar$' contents; then exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           archive: false

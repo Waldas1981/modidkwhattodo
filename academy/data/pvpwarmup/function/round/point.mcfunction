@@ -2,6 +2,8 @@
 execute unless score #online pwa_lane matches 1 run return 0
 execute unless entity @s[scores={pwa_lane=1..5,pwa_pause=0,pwa_hits=0..2}] run return 0
 scoreboard players set @s pwa_pause 14
+scoreboard players operation @s pwa_slowest > @s pwa_lap
+execute if score @s pwa_tip matches 1.. run scoreboard players operation @s pwa_review = @s pwa_tip
 scoreboard players set @s pwa_tip 0
 scoreboard players add @s pwa_hits 1
 execute at @e[tag=pwa_dummy] run particle minecraft:happy_villager ~ ~1.8 ~ 0.3 0.3 0.3 0.05 12

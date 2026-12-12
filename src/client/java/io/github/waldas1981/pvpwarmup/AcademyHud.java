@@ -89,9 +89,9 @@ final class AcademyHud {
 
     private void results(Lesson lesson) {
         boolean end = state.circuit() && state.lane() == 5;
-        panel(75, GOLD, end ? "CIRCUIT  /  15 CLEAN" : "SET  /  " + lesson.name, lesson.medal(state.clock()));
+        panel(86, GOLD, end ? "CIRCUIT  /  15 CLEAN" : "SET  /  " + lesson.name, lesson.medal(state.clock()));
         int best = state.best().get(lesson.ordinal());
-        line("Time " + seconds(state.clock()) + "   /   Best " + seconds(best), 27, TEXT);
+        line((end ? "Wind " : "Time ") + seconds(state.clock()) + "   /   Best " + seconds(best), 26, TEXT);
         if (end) {
             line("Total " + seconds(state.total()) + "   /   PB " + seconds(state.record()), 41, GOLD);
         } else {
@@ -99,12 +99,14 @@ final class AcademyHud {
             line(diff > 0 ? "Cut " + seconds(diff) + " for gold" : "Gold pace! Repeat it in the circuit.", 41, MINT);
         }
         int next = state.circuit() && !end ? state.lane() + 1 : Lesson.recommend(state.best());
-        line("Next: " + next + "  " + (next == 6 ? "Circuit" : Lesson.at(next).name), 56, DIM);
+        String focus = Lesson.correction(state.review());
+        line(focus.isEmpty() ? "Slowest rep: " + seconds(state.slowest()) : focus, 55, DIM);
+        line("Next: " + next + "  " + (next == 6 ? "Circuit" : Lesson.at(next).name), 69, TEXT);
     }
 
     private void point(Lesson lesson) {
         panel(48, MINT, "CLEAN  /  " + lesson.name, state.hits() + " / 3");
-        line("Rep " + seconds(state.split()) + "   /   Set " + seconds(state.clock()), 29, TEXT);
+        line("Rep " + seconds(state.lap()) + "   /   Set " + seconds(state.clock()), 29, TEXT);
     }
 
     private void instruction(Minecraft client, Lesson lesson) {

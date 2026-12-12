@@ -1,4 +1,4 @@
-kill @e[tag=pwa_dummy]
+function pvpwarmup:target/clear
 scoreboard players set @s pwa_lane 0
 scoreboard players set @s pwa_session 0
 scoreboard players set @s pwa_total 0

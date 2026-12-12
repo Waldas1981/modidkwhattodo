@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
@@ -16,6 +17,9 @@ import net.minecraft.nbt.StringTag;
 /** Build a real 26.3 save. Export before the first lesson, then test a copy, never the download. */
 final class AcademyWorld {
     private static final String NAME = "PvP Warmup Academy";
+    private static final Set<String> WORLD_SETTINGS = Set.of(
+        "data/minecraft/game_rules.dat", "data/minecraft/weather.dat",
+        "data/minecraft/world_gen_settings.dat", "data/minecraft/world_clocks.dat");
 
     static TestWorldSave create(ClientGameTestContext context) {
         TestWorldSave save;
@@ -36,7 +40,7 @@ final class AcademyWorld {
                     Path relative = raw.relativize(path);
                     String name = relative.toString().replace('\\', '/');
                     // No player files, entity regions, session locks, per-player stats or backups.
-                    if (name.startsWith("data/minecraft/") && name.endsWith(".dat")
+                    if (WORLD_SETTINGS.contains(name)
                             || name.startsWith("dimensions/minecraft/overworld/region/") && name.endsWith(".mca")) {
                         copy(path, clean.resolve(relative));
                     }
