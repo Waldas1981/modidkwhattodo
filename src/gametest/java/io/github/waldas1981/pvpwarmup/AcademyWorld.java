@@ -35,10 +35,9 @@ final class AcademyWorld {
                 for (Path path : paths.filter(Files::isRegularFile).toList()) {
                     Path relative = raw.relativize(path);
                     String name = relative.toString().replace('\\', '/');
-                    if (name.endsWith(".dat") && !name.contains("player")) {
-                        System.out.println("Academy data: " + name);
-                    }
-                    if (name.startsWith("data/minecraft/") || name.contains("region/") && name.endsWith(".mca")) {
+                    // No player files, entity regions, session locks, per-player stats or backups.
+                    if (name.startsWith("data/minecraft/") && name.endsWith(".dat")
+                            || name.startsWith("dimensions/minecraft/overworld/region/") && name.endsWith(".mca")) {
                         copy(path, clean.resolve(relative));
                     }
                 }
@@ -55,7 +54,10 @@ final class AcademyWorld {
     private static void writeLevelData(Path raw, Path clean) throws IOException {
         var root = NbtIo.readCompressed(raw.resolve("level.dat"), NbtAccounter.unlimitedHeap());
         var data = root.getCompound("Data").orElseThrow();
-        System.out.println("Academy data: " + data.keySet());
+        if (data.getIntOr("DataVersion", -1) != 5023) {
+            throw new AssertionError("Expected a Java Edition 26.3 world");
+        }
+        data.remove("singleplayer_uuid");
         data.remove("Player");
         data.remove("ServerBrands");
         data.putBoolean("WasModded", false);

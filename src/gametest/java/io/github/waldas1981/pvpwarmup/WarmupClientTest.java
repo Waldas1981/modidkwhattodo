@@ -1,5 +1,9 @@
 package io.github.waldas1981.pvpwarmup;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -55,6 +59,11 @@ public final class WarmupClientTest implements FabricClientGameTest {
         }
         if (context.computeOnClient(AcademyLink::current) != null) {
             throw new AssertionError("Coach still active after leaving the Academy");
+        }
+        try {
+            Files.writeString(Path.of("academy.ok"), "Verified the Academy and coach");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 }
