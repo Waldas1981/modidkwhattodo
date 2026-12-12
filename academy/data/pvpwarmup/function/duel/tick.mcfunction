@@ -10,7 +10,7 @@ execute if score @s pwa_motion matches 1.. run scoreboard players remove @s pwa_
 execute if score @s pwa_motion matches 0 run scoreboard players set @s pwa_hold 0
 execute if entity @e[type=minecraft:end_crystal,x=-13,y=-36,z=-2,dx=26,dy=22,dz=26] run scoreboard players set @s pwa_crystals 1
 execute if score @s pwa_crystals matches 1 unless entity @e[type=minecraft:end_crystal,x=-13,y=-36,z=-2,dx=26,dy=22,dz=26] run scoreboard players set @s pwa_crystals 2
-execute unless entity @e[tag=pwa_rival] unless score @s pwa_spawn matches 2 run return
+execute unless entity @e[tag=pwa_rival] unless score @s pwa_spawn matches 2 run return 0
 execute unless entity @e[tag=pwa_rival] run return run function pvpwarmup:duel/win
 execute if score @s pwa_clock matches 1800.. run return run function pvpwarmup:duel/draw
 execute store result score @s pwa_npc run data get entity @e[tag=pwa_rival,limit=1] Health 1
