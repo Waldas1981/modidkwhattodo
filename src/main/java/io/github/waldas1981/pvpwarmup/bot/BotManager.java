@@ -56,6 +56,8 @@ public final class BotManager {
         // Reassert every tick so a /reload (which resets the flag) cannot fall
         // back to the standalone mob path while the mod is running.
         if (readScore(server, "#mod", "pwa_lane") != 1) writeScore(server, "#mod", "pwa_lane", 1);
+        // Heartbeat: diagnostics read this to prove the end-tick callback is alive.
+        writeScore(server, "#mod", "pwa_diff", readScore(server, "#mod", "pwa_diff") + 1);
 
         ServerPlayer human = null;
         ServerPlayer managed = null;
@@ -79,7 +81,15 @@ public final class BotManager {
 
         if (human != null) {
             int lane = readScore(server, human, "pwa_lane");
-            if (readScore(server, human, "pwa_spawn") == 1 && lane == 6) spawn(server, human);
+            if (readScore(server, human, "pwa_spawn") == 1 && lane == 6) {
+                try {
+                    spawn(server, human);
+                } catch (Throwable failure) {
+                    server.getLogger().error("pvp-mastery bot spawn failed", failure);
+                    writeScore(server, human, "pwa_npc", -1000);
+                    retireHalfAddedRivals(server);
+                }
+            }
             if (controller != null && lane != 6) remove(server);
         } else if (controller != null) {
             remove(server);
@@ -93,9 +103,15 @@ public final class BotManager {
             }
             // The fake connection is never registered with the network listener,
             // so drive the packet listener (physics, cooldowns, effects) here.
-            bot.connection.tick();
-            controller.tick();
-            if (human != null) writeScore(server, human, "pwa_npc", (int) Math.ceil(bot.getHealth()));
+            try {
+                bot.connection.tick();
+                controller.tick();
+                if (human != null) writeScore(server, human, "pwa_npc", (int) Math.ceil(bot.getHealth()));
+            } catch (Throwable failure) {
+                server.getLogger().error("pvp-mastery bot tick failed", failure);
+                if (human != null) writeScore(server, human, "pwa_npc", -2000);
+                remove(server);
+            }
         }
     }
 
@@ -180,6 +196,12 @@ public final class BotManager {
             }
         }
         inventory.setSelectedSlot(kit == 3 ? 1 : kit == 4 ? 2 : 0);
+    }
+
+    private static void retireHalfAddedRivals(MinecraftServer server) {
+        for (ServerPlayer player : List.copyOf(server.getPlayerList().getPlayers())) {
+            if (isBot(player)) server.getPlayerList().remove(player);
+        }
     }
 
     private static void remove(MinecraftServer server) {

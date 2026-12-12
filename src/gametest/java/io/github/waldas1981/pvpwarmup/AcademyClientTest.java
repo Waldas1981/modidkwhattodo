@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
 
 /** All artificial input and command fixtures are confined to a disposable copy in the test mod. */
@@ -46,7 +47,7 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         check(state().lane() == 6 && duel.kit() == 4 && duel.arena() == 2 && duel.tier() == 2,
             "Chosen kit, arena and difficulty must reach the world");
         skipPause();
-        check(state().duel().hp() > 0, "Rook must have health");
+        requireRook();
         check(world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().stream()
                 .anyMatch(p -> p.entityTags().contains("pwa_rival")
                     && p.getDisplayName().getString().equals("Rook"))),
@@ -273,6 +274,40 @@ record AcademyClientTest(ClientGameTestContext context, TestSingleplayerContext 
         var state = context.computeOnClient(AcademyLink::current);
         if (state == null) throw new AssertionError("No Academy link after loading the exported world");
         return state;
+    }
+
+    private void requireRook() {
+        if (state().duel().hp() > 0) return;
+        var diagnostic = world.getServer().computeOnServer(server -> {
+            var scoreboard = server.getScoreboard();
+            var builder = new StringBuilder();
+            ServerPlayer human = null;
+            int bots = 0;
+            int rivals = 0;
+            for (var player : server.getPlayerList().getPlayers()) {
+                if (player.entityTags().contains("pwa_bot")) bots++;
+                if (player.entityTags().contains("pwa_rival")) rivals++;
+                if (!player.entityTags().contains("pwa_bot")) human = player;
+            }
+            builder.append("players=").append(server.getPlayerList().getPlayers().size())
+                .append(" bots=").append(bots).append(" rivals=").append(rivals);
+            for (String name : new String[]{"pwa_lane", "pwa_spawn", "pwa_pause", "pwa_npc", "pwa_kit"}) {
+                builder.append(' ').append(name).append('=').append(score(scoreboard, human, name));
+            }
+            builder.append(" heartbeat=").append(score(scoreboard, null, "pwa_diff"));
+            builder.append(" mod=").append(score(scoreboard, null, "pwa_lane"));
+            return builder.toString();
+        });
+        throw new AssertionError("Rook must have health: " + diagnostic + " state=" + state());
+    }
+
+    private static String score(net.minecraft.world.scores.Scoreboard scoreboard, ServerPlayer owner, String objective) {
+        var target = scoreboard.getObjective(objective);
+        if (target == null) return "no-objective";
+        var holder = owner == null ? net.minecraft.world.scores.ScoreHolder.forNameOnly("#mod")
+            : net.minecraft.world.scores.ScoreHolder.forNameOnly(owner.getScoreboardName());
+        var info = scoreboard.getPlayerScoreInfo(holder, target);
+        return info == null ? "absent" : String.valueOf(info.value());
     }
 
     private void check(boolean ok, String message) {
